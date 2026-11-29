@@ -1,0 +1,74 @@
+{
+  "_note": "Simulated System One (d1-style) outputs for the demo claims. No real model is called. Each claim has layers: the first layer is the answer with the evidence submitted at intake; a later layer replaces answers once its 'requires' evidence kinds are present on the claim. Claims not listed here get NO_MODEL_OUTPUT.",
+  "CLM-001": [
+    {
+      "requires": [],
+      "answers": {
+        "photo_usable": {"answer": "yes", "probability": 0.95},
+        "visible_damage": {"answer": "yes", "probability": 0.94},
+        "pre_existing_signs": {"answer": "no", "probability": 0.91},
+        "damage_type": {"answer": "sudden_accident", "probabilities": {"sudden_accident": 0.92, "unclear": 0.05, "gradual_wear": 0.03}},
+        "damage_region": {"boxes": [{"label": "burn hole", "x": 0.41, "y": 0.52, "w": 0.16, "h": 0.12, "confidence": 0.9}]}
+      }
+    },
+    {
+      "requires": ["receipt"],
+      "answers": {
+        "item_matches_receipt": {"answer": "yes", "probability": 0.93}
+      }
+    }
+  ],
+  "CLM-002": [
+    {
+      "requires": [],
+      "answers": {
+        "photo_usable": {"answer": "yes", "probability": 0.96},
+        "visible_damage": {"answer": "yes", "probability": 0.97},
+        "item_matches_receipt": {"answer": "yes", "probability": 0.93},
+        "pre_existing_signs": {"answer": "no", "probability": 0.94},
+        "damage_type": {"answer": "sudden_accident", "probabilities": {"sudden_accident": 0.96, "unclear": 0.02, "gradual_wear": 0.01, "liquid_spill": 0.01}},
+        "damage_region": {"boxes": [{"label": "broken ceramic base", "x": 0.3, "y": 0.55, "w": 0.4, "h": 0.3, "confidence": 0.88}]}
+      }
+    }
+  ],
+  "CLM-003": [
+    {
+      "requires": [],
+      "answers": {
+        "photo_usable": {"answer": "yes", "probability": 0.95},
+        "visible_damage": {"answer": "yes", "probability": 0.93},
+        "item_matches_receipt": {"answer": "yes", "probability": 0.92},
+        "pre_existing_signs": {"answer": "no", "probability": 0.63},
+        "damage_type": {"answer": "liquid_spill", "probabilities": {"liquid_spill": 0.58, "unclear": 0.24, "gradual_wear": 0.18}},
+        "damage_region": {"boxes": [{"label": "water stain on seat", "x": 0.28, "y": 0.48, "w": 0.44, "h": 0.22, "confidence": 0.84}]}
+      }
+    },
+    {
+      "requires": ["source_photo"],
+      "answers": {
+        "pre_existing_signs": {"answer": "no", "probability": 0.94},
+        "damage_type": {"answer": "liquid_spill", "probabilities": {"liquid_spill": 0.92, "unclear": 0.05, "gradual_wear": 0.03}}
+      }
+    }
+  ],
+  "CLM-004": [
+    {
+      "requires": [],
+      "answers": {
+        "photo_usable": {"answer": "yes", "probability": 0.94},
+        "visible_damage": {"answer": "yes", "probability": 0.95},
+        "item_matches_receipt": {"answer": "yes", "probability": 0.91},
+        "pre_existing_signs": {"answer": "no", "probability": 0.66},
+        "damage_type": {"answer": "liquid_spill", "probabilities": {"liquid_spill": 0.6, "unclear": 0.22, "gradual_wear": 0.18}},
+        "damage_region": {"boxes": [{"label": "juice stain on seat", "x": 0.25, "y": 0.4, "w": 0.5, "h": 0.25, "confidence": 0.86}]}
+      }
+    },
+    {
+      "requires": ["source_photo"],
+      "answers": {
+        "pre_existing_signs": {"answer": "no", "probability": 0.93},
+        "damage_type": {"answer": "liquid_spill", "probabilities": {"liquid_spill": 0.92, "unclear": 0.05, "gradual_wear": 0.03}}
+      }
+    }
+  ]
+}

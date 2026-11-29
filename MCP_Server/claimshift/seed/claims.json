@@ -1,0 +1,383 @@
+{
+  "_note": "Fictional claims. CLM-001 to CLM-004 are the live demo cases (open). CLM-101 to CLM-106 are closed history used for metrics and for backtesting lessons. Times written as @now-<n><m|h|d> are set relative to the moment the desk is seeded or reset.",
+  "claims": [
+    {
+      "claim_id": "CLM-001",
+      "demo_case": "B: photo but no receipt, so the desk asks for it",
+      "policy_id": "HHC-01",
+      "policy_version": "v1",
+      "claimant": "Emil Sorensen",
+      "item": "Jute rug, 160 x 230 cm",
+      "incident_date": "@now-2d",
+      "reported_at": "@now-40m",
+      "claimed_amount_eur": 150,
+      "status": "OPEN",
+      "evidence": [
+        {
+          "kind": "description",
+          "reference": "Slack intake message",
+          "added_at": "@now-40m",
+          "text": "Two days ago a candle fell over and burned a hole in my living-room rug. I paid about EUR 150 for it."
+        },
+        {
+          "kind": "damage_photo",
+          "reference": "Demo_Claims/CLM-001/damage-photo.jpg",
+          "added_at": "@now-40m"
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-002",
+      "demo_case": "A: clear photo and matching receipt, settles on its own",
+      "policy_id": "HHC-01",
+      "policy_version": "v1",
+      "claimant": "Ida Madsen",
+      "item": "Ceramic table lamp",
+      "incident_date": "@now-1d",
+      "reported_at": "@now-35m",
+      "claimed_amount_eur": 80,
+      "status": "OPEN",
+      "evidence": [
+        {
+          "kind": "description",
+          "reference": "Slack intake message",
+          "added_at": "@now-35m",
+          "text": "Yesterday I accidentally knocked over my table lamp and it broke."
+        },
+        {
+          "kind": "damage_photo",
+          "reference": "Demo_Claims/CLM-002/damage-photo.png",
+          "added_at": "@now-35m"
+        },
+        {
+          "kind": "receipt",
+          "reference": "Demo_Claims/CLM-002/purchase-receipt.pdf",
+          "added_at": "@now-35m",
+          "receipt": {
+            "receipt_id": "DEMO-RCPT-002",
+            "item": "Ceramic table lamp, off-white base, beige linen shade",
+            "purchase_date": "2026-10-10",
+            "price_eur": 80
+          }
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-003",
+      "demo_case": "C: water stain with uncertain cause, goes to the adjuster, who corrects the desk",
+      "policy_id": "HHC-01",
+      "policy_version": "v1",
+      "claimant": "Lukas Pedersen",
+      "item": "Upholstered armchair, light grey fabric",
+      "incident_date": "@now-1d",
+      "reported_at": "@now-30m",
+      "claimed_amount_eur": 180,
+      "status": "OPEN",
+      "evidence": [
+        {
+          "kind": "description",
+          "reference": "Slack intake message",
+          "added_at": "@now-30m",
+          "text": "Yesterday evening a vase of flowers tipped over onto my armchair and soaked the seat."
+        },
+        {
+          "kind": "damage_photo",
+          "reference": "Demo_Claims/CLM-003/damage-photo.jpg",
+          "added_at": "@now-30m"
+        },
+        {
+          "kind": "receipt",
+          "reference": "Demo_Claims/CLM-003/purchase-receipt.pdf",
+          "added_at": "@now-30m",
+          "receipt": {
+            "receipt_id": "DEMO-RCPT-003",
+            "item": "Armchair, light grey fabric upholstery",
+            "purchase_date": "2026-03-14",
+            "price_eur": 180
+          }
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-004",
+      "demo_case": "D: similar to C. After the lesson is approved the desk asks for the right evidence itself",
+      "policy_id": "HHC-01",
+      "policy_version": "v1",
+      "claimant": "Nora Jensen",
+      "item": "Fabric dining chair",
+      "incident_date": "@now-0d",
+      "reported_at": "@now-20m",
+      "claimed_amount_eur": 120,
+      "status": "OPEN",
+      "evidence": [
+        {
+          "kind": "description",
+          "reference": "Slack intake message",
+          "added_at": "@now-20m",
+          "text": "This morning my son knocked a jug of orange juice over the seat of one of our dining chairs."
+        },
+        {
+          "kind": "damage_photo",
+          "reference": "Demo_Claims/CLM-004/damage-photo.jpg",
+          "added_at": "@now-20m"
+        },
+        {
+          "kind": "receipt",
+          "reference": "Demo_Claims/CLM-004/purchase-receipt.pdf",
+          "added_at": "@now-20m",
+          "receipt": {
+            "receipt_id": "DEMO-RCPT-004",
+            "item": "Dining chair, oak legs, beige fabric seat",
+            "purchase_date": "2025-09-02",
+            "price_eur": 120
+          }
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-101",
+      "policy_id": "HHC-01",
+      "policy_version": "v1",
+      "claimant": "Anna Kristensen",
+      "item": "Glass vase",
+      "incident_date": "2026-10-04",
+      "reported_at": "2026-10-05T09:12:00Z",
+      "claimed_amount_eur": 45,
+      "status": "SETTLED_AUTO",
+      "payout_eur": 25,
+      "evidence": [
+        {"kind": "description", "reference": "Slack intake message", "added_at": "2026-10-05T09:12:00Z", "text": "The vase slipped off the shelf when I was dusting and shattered."},
+        {"kind": "damage_photo", "reference": "history/CLM-101/photo.jpg", "added_at": "2026-10-05T09:12:00Z"},
+        {"kind": "receipt", "reference": "history/CLM-101/receipt.pdf", "added_at": "2026-10-05T09:12:00Z", "receipt": {"receipt_id": "H-101", "item": "Glass vase, smoked grey", "purchase_date": "2026-05-02", "price_eur": 45}}
+      ],
+      "first_pass": {
+        "evidence_kinds": ["description", "damage_photo", "receipt"],
+        "answers": {
+          "photo_usable": {"answer": "yes", "probability": 0.97},
+          "visible_damage": {"answer": "yes", "probability": 0.96},
+          "item_matches_receipt": {"answer": "yes", "probability": 0.94},
+          "pre_existing_signs": {"answer": "no", "probability": 0.95},
+          "damage_type": {"answer": "sudden_accident", "probabilities": {"sudden_accident": 0.95, "unclear": 0.03, "liquid_spill": 0.01, "gradual_wear": 0.01}}
+        },
+        "agent_outcome": "PROPOSE_PAYMENT",
+        "human_first_action": null
+      },
+      "timeline": [
+        {"at": "2026-10-05T09:12:00Z", "actor": "customer", "event": "OPENED", "details": "Claim opened from Slack intake."},
+        {"at": "2026-10-05T09:15:00Z", "actor": "ClaimShift", "role": "Policy", "event": "AGENT_DECISION", "details": "PROPOSE_PAYMENT, EUR 25, auto-settled (all checks in act band, under EUR 100)."},
+        {"at": "2026-10-05T09:15:00Z", "actor": "ClaimShift", "event": "SETTLED_AUTO", "details": "Simulated payment EUR 25."}
+      ]
+    },
+    {
+      "claim_id": "CLM-102",
+      "policy_id": "HHC-01",
+      "policy_version": "v1",
+      "claimant": "Mikkel Larsen",
+      "item": "Laptop",
+      "incident_date": "2026-10-09",
+      "reported_at": "2026-10-09T13:40:00Z",
+      "claimed_amount_eur": 1150,
+      "status": "SETTLED",
+      "payout_eur": 180,
+      "evidence": [
+        {"kind": "description", "reference": "Slack intake message", "added_at": "2026-10-09T13:40:00Z", "text": "I spilled a full cup of coffee on my laptop keyboard this morning and it no longer turns on."},
+        {"kind": "damage_photo", "reference": "history/CLM-102/photo.jpg", "added_at": "2026-10-09T13:40:00Z"},
+        {"kind": "receipt", "reference": "history/CLM-102/receipt.pdf", "added_at": "2026-10-09T13:40:00Z", "receipt": {"receipt_id": "H-102", "item": "Laptop 14-inch", "purchase_date": "2025-11-20", "price_eur": 1150}}
+      ],
+      "first_pass": {
+        "evidence_kinds": ["description", "damage_photo", "receipt"],
+        "answers": {
+          "photo_usable": {"answer": "yes", "probability": 0.95},
+          "visible_damage": {"answer": "yes", "probability": 0.91},
+          "item_matches_receipt": {"answer": "yes", "probability": 0.96},
+          "pre_existing_signs": {"answer": "no", "probability": 0.94},
+          "damage_type": {"answer": "liquid_spill", "probabilities": {"liquid_spill": 0.93, "unclear": 0.04, "sudden_accident": 0.02, "gradual_wear": 0.01}}
+        },
+        "agent_outcome": "PROPOSE_PAYMENT",
+        "human_first_action": "APPROVE_PAYMENT"
+      },
+      "timeline": [
+        {"at": "2026-10-09T13:40:00Z", "actor": "customer", "event": "OPENED", "details": "Claim opened from Slack intake."},
+        {"at": "2026-10-09T13:43:00Z", "actor": "ClaimShift", "role": "Policy", "event": "AGENT_DECISION", "details": "PROPOSE_PAYMENT, EUR 180 (limit EUR 200 minus deductible). Above the EUR 100 auto-settle limit, sent to adjuster."},
+        {"at": "2026-10-09T15:10:00Z", "actor": "Sara Lind", "role": "adjuster", "event": "ADJUSTER_DECISION", "details": "APPROVE_PAYMENT EUR 180."},
+        {"at": "2026-10-09T15:10:00Z", "actor": "ClaimShift", "event": "SETTLED", "details": "Simulated payment EUR 180."}
+      ]
+    },
+    {
+      "claim_id": "CLM-103",
+      "policy_id": "HHC-01",
+      "policy_version": "v1",
+      "claimant": "Sofie Andersen",
+      "item": "Sofa cushion, cream fabric",
+      "incident_date": "2026-10-16",
+      "reported_at": "2026-10-16T18:05:00Z",
+      "claimed_amount_eur": 130,
+      "status": "SETTLED",
+      "payout_eur": 110,
+      "evidence": [
+        {"kind": "description", "reference": "Slack intake message", "added_at": "2026-10-16T18:05:00Z", "text": "My water bottle leaked on the sofa this afternoon and left a big stain on the cushion."},
+        {"kind": "damage_photo", "reference": "history/CLM-103/photo.jpg", "added_at": "2026-10-16T18:05:00Z"},
+        {"kind": "receipt", "reference": "history/CLM-103/receipt.pdf", "added_at": "2026-10-16T18:05:00Z", "receipt": {"receipt_id": "H-103", "item": "Sofa cushion cover set, cream", "purchase_date": "2026-01-08", "price_eur": 130}},
+        {"kind": "source_photo", "reference": "history/CLM-103/source.jpg", "added_at": "2026-10-17T12:00:00Z"}
+      ],
+      "first_pass": {
+        "evidence_kinds": ["description", "damage_photo", "receipt"],
+        "answers": {
+          "photo_usable": {"answer": "yes", "probability": 0.94},
+          "visible_damage": {"answer": "yes", "probability": 0.92},
+          "item_matches_receipt": {"answer": "yes", "probability": 0.91},
+          "pre_existing_signs": {"answer": "no", "probability": 0.62},
+          "damage_type": {"answer": "liquid_spill", "probabilities": {"liquid_spill": 0.61, "gradual_wear": 0.21, "unclear": 0.18}}
+        },
+        "agent_outcome": "ADJUSTER_REVIEW",
+        "human_first_action": "REQUEST_EVIDENCE"
+      },
+      "corrections": [
+        {
+          "correction_id": "COR-001",
+          "claim_id": "CLM-103",
+          "at": "2026-10-17T09:30:00Z",
+          "kind": "UNNEEDED_ESCALATION",
+          "agent_outcome": "ADJUSTER_REVIEW",
+          "adjuster_decision": "REQUEST_EVIDENCE",
+          "adjuster": "Sara Lind",
+          "reason": "A stain alone can't tell me when the water got there.",
+          "lesson_hint": "For spill claims, ask the customer for a photo of what spilled and a close-up of the stain edge before sending the case to me.",
+          "used_by_lessons": []
+        }
+      ],
+      "timeline": [
+        {"at": "2026-10-16T18:05:00Z", "actor": "customer", "event": "OPENED", "details": "Claim opened from Slack intake."},
+        {"at": "2026-10-16T18:08:00Z", "actor": "ClaimShift", "role": "Evidence", "event": "AGENT_DECISION", "details": "ADJUSTER_REVIEW: cause and timing of the stain uncertain (pre_existing_signs and damage_type in the human band)."},
+        {"at": "2026-10-17T09:30:00Z", "actor": "Sara Lind", "role": "adjuster", "event": "ADJUSTER_DECISION", "details": "REQUEST_EVIDENCE: photo of the spill source and a close-up of the stain edge."},
+        {"at": "2026-10-17T09:30:00Z", "actor": "ClaimShift", "event": "CORRECTION", "details": "COR-001 recorded as a candidate lesson."},
+        {"at": "2026-10-17T12:00:00Z", "actor": "customer", "event": "EVIDENCE_ADDED", "details": "source_photo"},
+        {"at": "2026-10-17T12:04:00Z", "actor": "ClaimShift", "role": "Policy", "event": "AGENT_DECISION", "details": "PROPOSE_PAYMENT EUR 110, above auto-settle limit, sent to adjuster."},
+        {"at": "2026-10-17T14:00:00Z", "actor": "Sara Lind", "role": "adjuster", "event": "ADJUSTER_DECISION", "details": "APPROVE_PAYMENT EUR 110."},
+        {"at": "2026-10-17T14:00:00Z", "actor": "ClaimShift", "event": "SETTLED", "details": "Simulated payment EUR 110."}
+      ]
+    },
+    {
+      "claim_id": "CLM-104",
+      "policy_id": "HHC-01",
+      "policy_version": "v1",
+      "claimant": "Frederik Poulsen",
+      "item": "Wool rug, 200 x 300 cm",
+      "incident_date": "2026-10-26",
+      "reported_at": "2026-10-27T10:20:00Z",
+      "claimed_amount_eur": 190,
+      "status": "DECLINED",
+      "payout_eur": 0,
+      "evidence": [
+        {"kind": "description", "reference": "Slack intake message", "added_at": "2026-10-27T10:20:00Z", "text": "Yesterday a plant pot overflowed when I watered it and stained the rug."},
+        {"kind": "damage_photo", "reference": "history/CLM-104/photo.jpg", "added_at": "2026-10-27T10:20:00Z"},
+        {"kind": "receipt", "reference": "history/CLM-104/receipt.pdf", "added_at": "2026-10-27T10:20:00Z", "receipt": {"receipt_id": "H-104", "item": "Wool rug 200x300", "purchase_date": "2024-02-11", "price_eur": 190}},
+        {"kind": "source_photo", "reference": "history/CLM-104/source.jpg", "added_at": "2026-10-28T08:45:00Z"}
+      ],
+      "first_pass": {
+        "evidence_kinds": ["description", "damage_photo", "receipt"],
+        "answers": {
+          "photo_usable": {"answer": "yes", "probability": 0.93},
+          "visible_damage": {"answer": "yes", "probability": 0.9},
+          "item_matches_receipt": {"answer": "yes", "probability": 0.92},
+          "pre_existing_signs": {"answer": "yes", "probability": 0.66},
+          "damage_type": {"answer": "liquid_spill", "probabilities": {"liquid_spill": 0.55, "gradual_wear": 0.35, "unclear": 0.1}}
+        },
+        "agent_outcome": "ADJUSTER_REVIEW",
+        "human_first_action": "REQUEST_EVIDENCE"
+      },
+      "corrections": [
+        {
+          "correction_id": "COR-002",
+          "claim_id": "CLM-104",
+          "at": "2026-10-27T16:00:00Z",
+          "kind": "UNNEEDED_ESCALATION",
+          "agent_outcome": "ADJUSTER_REVIEW",
+          "adjuster_decision": "REQUEST_EVIDENCE",
+          "adjuster": "Jonas Berg",
+          "reason": "Same as the sofa case: I can't judge a water stain without seeing where the water came from.",
+          "lesson_hint": "Ask for the source photo and a stain close-up first, then escalate if it is still unclear.",
+          "used_by_lessons": []
+        }
+      ],
+      "timeline": [
+        {"at": "2026-10-27T10:20:00Z", "actor": "customer", "event": "OPENED", "details": "Claim opened from Slack intake."},
+        {"at": "2026-10-27T10:24:00Z", "actor": "ClaimShift", "role": "Evidence", "event": "AGENT_DECISION", "details": "ADJUSTER_REVIEW: possible older damage, cause uncertain."},
+        {"at": "2026-10-27T16:00:00Z", "actor": "Jonas Berg", "role": "claims lead", "event": "ADJUSTER_DECISION", "details": "REQUEST_EVIDENCE: source photo and stain close-up."},
+        {"at": "2026-10-27T16:00:00Z", "actor": "ClaimShift", "event": "CORRECTION", "details": "COR-002 recorded as a candidate lesson."},
+        {"at": "2026-10-28T08:45:00Z", "actor": "customer", "event": "EVIDENCE_ADDED", "details": "source_photo"},
+        {"at": "2026-10-28T08:50:00Z", "actor": "ClaimShift", "role": "Evidence", "event": "AGENT_DECISION", "details": "ADJUSTER_REVIEW: ringed water marks, pre_existing_signs yes (0.93)."},
+        {"at": "2026-10-28T11:15:00Z", "actor": "Jonas Berg", "role": "claims lead", "event": "ADJUSTER_DECISION", "details": "DECLINE: ringed marks show the damage built up over time (gradual wear exclusion)."}
+      ]
+    },
+    {
+      "claim_id": "CLM-105",
+      "policy_id": "HHC-01",
+      "policy_version": "v1",
+      "claimant": "Clara Hansen",
+      "item": "Stoneware dinner plates (set of 3)",
+      "incident_date": "2026-11-02",
+      "reported_at": "2026-11-03T08:00:00Z",
+      "claimed_amount_eur": 60,
+      "status": "SETTLED_AUTO",
+      "payout_eur": 40,
+      "evidence": [
+        {"kind": "description", "reference": "Slack intake message", "added_at": "2026-11-03T08:00:00Z", "text": "The shelf in the kitchen cabinet gave way last night and three plates broke."},
+        {"kind": "damage_photo", "reference": "history/CLM-105/photo.jpg", "added_at": "2026-11-03T08:00:00Z"},
+        {"kind": "receipt", "reference": "history/CLM-105/receipt.pdf", "added_at": "2026-11-03T19:00:00Z", "receipt": {"receipt_id": "H-105", "item": "Stoneware plate x3", "purchase_date": "2026-06-19", "price_eur": 60}}
+      ],
+      "first_pass": {
+        "evidence_kinds": ["description", "damage_photo"],
+        "answers": {
+          "photo_usable": {"answer": "yes", "probability": 0.96},
+          "visible_damage": {"answer": "yes", "probability": 0.95},
+          "pre_existing_signs": {"answer": "no", "probability": 0.92},
+          "damage_type": {"answer": "sudden_accident", "probabilities": {"sudden_accident": 0.94, "unclear": 0.04, "gradual_wear": 0.02}}
+        },
+        "agent_outcome": "REQUEST_EVIDENCE",
+        "human_first_action": null
+      },
+      "timeline": [
+        {"at": "2026-11-03T08:00:00Z", "actor": "customer", "event": "OPENED", "details": "Claim opened from Slack intake."},
+        {"at": "2026-11-03T08:03:00Z", "actor": "ClaimShift", "role": "Intake", "event": "AGENT_DECISION", "details": "REQUEST_EVIDENCE: purchase receipt."},
+        {"at": "2026-11-03T19:00:00Z", "actor": "customer", "event": "EVIDENCE_ADDED", "details": "receipt"},
+        {"at": "2026-11-03T19:03:00Z", "actor": "ClaimShift", "role": "Policy", "event": "AGENT_DECISION", "details": "PROPOSE_PAYMENT EUR 40, auto-settled."},
+        {"at": "2026-11-03T19:03:00Z", "actor": "ClaimShift", "event": "SETTLED_AUTO", "details": "Simulated payment EUR 40."}
+      ]
+    },
+    {
+      "claim_id": "CLM-106",
+      "policy_id": "HHC-01",
+      "policy_version": "v1",
+      "claimant": "Oliver Nielsen",
+      "item": "Wooden dining chair",
+      "incident_date": "2026-11-11",
+      "reported_at": "2026-11-12T11:30:00Z",
+      "claimed_amount_eur": 95,
+      "status": "DECLINED",
+      "payout_eur": 0,
+      "evidence": [
+        {"kind": "description", "reference": "Slack intake message", "added_at": "2026-11-12T11:30:00Z", "text": "One of the chair legs snapped yesterday when my guest sat down."},
+        {"kind": "damage_photo", "reference": "history/CLM-106/photo.jpg", "added_at": "2026-11-12T11:30:00Z"},
+        {"kind": "receipt", "reference": "history/CLM-106/receipt.pdf", "added_at": "2026-11-12T11:30:00Z", "receipt": {"receipt_id": "H-106", "item": "Dining chair, beech", "purchase_date": "2023-04-30", "price_eur": 95}}
+      ],
+      "first_pass": {
+        "evidence_kinds": ["description", "damage_photo", "receipt"],
+        "answers": {
+          "photo_usable": {"answer": "yes", "probability": 0.95},
+          "visible_damage": {"answer": "yes", "probability": 0.94},
+          "item_matches_receipt": {"answer": "yes", "probability": 0.9},
+          "pre_existing_signs": {"answer": "yes", "probability": 0.92},
+          "damage_type": {"answer": "sudden_accident", "probabilities": {"sudden_accident": 0.74, "gradual_wear": 0.2, "unclear": 0.06}}
+        },
+        "agent_outcome": "ADJUSTER_REVIEW",
+        "human_first_action": "DECLINE"
+      },
+      "timeline": [
+        {"at": "2026-11-12T11:30:00Z", "actor": "customer", "event": "OPENED", "details": "Claim opened from Slack intake."},
+        {"at": "2026-11-12T11:34:00Z", "actor": "ClaimShift", "role": "Evidence", "event": "AGENT_DECISION", "details": "ADJUSTER_REVIEW: signs of older damage (pre_existing_signs yes, 0.92)."},
+        {"at": "2026-11-12T15:00:00Z", "actor": "Sara Lind", "role": "adjuster", "event": "ADJUSTER_DECISION", "details": "DECLINE: dust and old glue inside the break, damage existed before the incident."}
+      ]
+    }
+  ]
+}

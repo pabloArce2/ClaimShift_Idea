@@ -1,0 +1,66 @@
+{
+  "policy_id": "HHC-01",
+  "version": "v1",
+  "name": "Household contents, accidental damage (fictional course-demo policy)",
+  "status": "Fictional. Not a real insurance contract. All payments are simulated.",
+  "coverage": "Sudden, accidental damage to a household item owned by the insured customer. The incident description must state what happened and when.",
+  "exclusions": {
+    "gradual_wear": "Wear, fading, fraying or damage that built up over time.",
+    "pre_existing_damage": "Damage that existed before the reported incident.",
+    "intentional_damage": "Damage caused on purpose."
+  },
+  "required_evidence": {
+    "description": "The customer's account of what happened and when.",
+    "damage_photo": "A usable photo that shows the damaged item.",
+    "receipt": "A purchase receipt for the matching item, with the price paid."
+  },
+  "optional_evidence": {
+    "source_photo": "A photo of what caused the damage (the spill, the fallen object, the leak).",
+    "other": "Any other document the customer or adjuster adds."
+  },
+  "valuation": {
+    "limit_eur": 200,
+    "deductible_eur": 20,
+    "formula": "max(0, min(receipt_price_eur, limit_eur) - deductible_eur)",
+    "note": "Apply the limit first, then the deductible. Never negative."
+  },
+  "desk_rules": {
+    "bands": {
+      "act_min_probability": 0.9,
+      "review_min_probability": 0.7,
+      "meaning": {
+        "act": "System One is confident enough for code to act on the answer.",
+        "review": "The agent (System Two) must look at the evidence itself before relying on the answer.",
+        "human": "Too uncertain. A named human decides."
+      }
+    },
+    "auto_settle": {
+      "enabled": true,
+      "max_payout_eur": 100,
+      "conditions": "Every required check in the act band, no conflict, no exclusion signal, payout at or below the limit."
+    },
+    "required_checks": [
+      "photo_usable",
+      "visible_damage",
+      "item_matches_receipt",
+      "pre_existing_signs",
+      "damage_type"
+    ],
+    "lesson_routes_allowed": ["REQUEST_EVIDENCE", "ADJUSTER_REVIEW"],
+    "lesson_rule": "A lesson can make the desk ask for more evidence or escalate sooner. A lesson can never approve a payment or decline a claim."
+  },
+  "humans": [
+    {
+      "name": "Sara Lind",
+      "role": "adjuster",
+      "decides": ["APPROVE_PAYMENT", "REQUEST_EVIDENCE", "DECLINE"],
+      "approves_lessons": false
+    },
+    {
+      "name": "Jonas Berg",
+      "role": "claims lead",
+      "decides": ["APPROVE_PAYMENT", "REQUEST_EVIDENCE", "DECLINE"],
+      "approves_lessons": true
+    }
+  ]
+}
