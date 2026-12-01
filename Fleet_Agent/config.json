@@ -1,0 +1,42 @@
+{
+  "name": "ClaimShift",
+  "description": "Fictional household-contents claims desk — course demo. Multi-skill workflow with human adjuster approval.",
+  "metadata": {
+    "agent_type": "personal",
+    "demo_only": true
+  },
+  "config": {
+    "configurable": {
+      "slack_channel": "#claims-desk",
+      "slack_mention": "@ClaimShift",
+      "policy_version_default": "HHC-01 v1",
+      "simulated_payments_only": true,
+      "approval_required_above_eur": 150,
+      "llm_model_config": {
+        "modelId": "langchain:fast"
+      },
+      "triggers_paused": false
+    }
+  },
+  "skills_installed": [
+    "claim-intake",
+    "evidence-inspector",
+    "hhc01-claim-review",
+    "independent-checker",
+    "claims-curator"
+  ],
+  "workflow_order": [
+    "claim-intake",
+    "evidence-inspector",
+    "hhc01-claim-review",
+    "independent-checker"
+  ],
+  "triggers": [
+    "slack-mention-claims-desk",
+    "slack-dm-claimshift"
+  ],
+  "cron_schedules": [
+    "0 22 * * *"
+  ],
+  "cron_description": "22:00 UTC — open claims summary + lesson candidates (claims-curator)"
+}

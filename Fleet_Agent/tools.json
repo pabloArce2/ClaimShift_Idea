@@ -1,0 +1,58 @@
+{
+  "tools": [
+    {
+      "name": "slack_send_channel_message",
+      "mcp_server_url": "https://tools.langchain.com",
+      "mcp_server_name": "Fleet",
+      "display_name": "slack_send_channel_message"
+    },
+    {
+      "name": "slack_reply_to_message",
+      "mcp_server_url": "https://tools.langchain.com",
+      "mcp_server_name": "Fleet",
+      "display_name": "slack_reply_to_message"
+    },
+    {
+      "name": "slack_read_channel_history",
+      "mcp_server_url": "https://tools.langchain.com",
+      "mcp_server_name": "Fleet",
+      "display_name": "slack_read_channel_history"
+    },
+    {
+      "name": "slack_read_thread_messages",
+      "mcp_server_url": "https://tools.langchain.com",
+      "mcp_server_name": "Fleet",
+      "display_name": "slack_read_thread_messages"
+    },
+    {
+      "name": "claim_record_read",
+      "description": "Read fictional shared claim record (SoR). Design spec if not wired.",
+      "status": "demo_optional"
+    },
+    {
+      "name": "claim_record_write",
+      "description": "Append proposal, correction, lesson_candidate. Design spec if not wired.",
+      "status": "demo_optional"
+    },
+    {
+      "name": "liquid_d1_system_one",
+      "description": "Bounded Noul/Choice questions on images and text. Replace with live d1 endpoint when connected.",
+      "status": "demo_optional"
+    },
+    {
+      "name": "vlm_inspect_image",
+      "description": "Image usability and visible damage observations. Mock OK for class if labeled.",
+      "status": "demo_optional"
+    },
+    {
+      "name": "receipt_extract",
+      "description": "Structured fields from receipt PDF/image.",
+      "status": "demo_optional"
+    }
+  ],
+  "interrupt_config": {
+    "before_external_payment": true,
+    "before_customer_denial": true,
+    "before_lesson_activation": true
+  }
+}

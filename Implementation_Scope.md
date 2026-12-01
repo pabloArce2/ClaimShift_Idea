@@ -78,12 +78,12 @@ Treat an unusual pattern as a **review signal**, never an automated accusation. 
 
 **Core**
 
-- [ ] **Intake agent:** creates a case and asks for missing evidence.
-- [ ] **Evidence agent:** reports what the photos and invoice support, with uncertainty.
-- [ ] **Policy agent:** applies the current policy rules and drafts the decision.
-- [ ] **Independent checker:** tests the proposal for missing evidence or conflicting facts.
+- [x] **Intake agent:** `Fleet_Agent/skills/claim-intake/SKILL.md`
+- [x] **Evidence agent:** `Fleet_Agent/skills/evidence-inspector/SKILL.md`
+- [x] **Policy agent:** `Fleet_Agent/skills/hhc01-claim-review/SKILL.md`
+- [x] **Independent checker:** `Fleet_Agent/skills/independent-checker/SKILL.md`
 - [ ] **Human adjuster:** approves, changes, or escalates the proposal.
-- [ ] **Memory curator:** drafts lessons from confirmed corrections.
+- [x] **Memory curator:** `Fleet_Agent/skills/claims-curator/SKILL.md` + `Learning_Loop.md`
 
 **Expansion**
 
@@ -156,10 +156,10 @@ The learning-loop design follows the idea of retaining useful corrections across
 
 ## 8. Course submission artifacts
 
-- [ ] `AGENTS.md`: mission, roles, approval limits, escalation, and shared-record rules.
-- [ ] `config.json`: model and workflow configuration, channels, schedules, and statuses as a design specification.
-- [ ] `SKILL.md`: repeatable intake, evidence, policy, review, and memory procedures.
-- [ ] `tools.json`: proposed tool schemas and permissions.
+- [x] `AGENTS.md`: mission, roles, approval limits, escalation, and shared-record rules.
+- [x] `config.json`: model and workflow configuration, channels, schedules, and statuses as a design specification.
+- [x] `SKILL.md`: five skills under `Fleet_Agent/skills/` (stub `SKILL.md` points to canonical paths).
+- [x] `tools.json`: proposed tool schemas and permissions.
 - [ ] Pitch deck PDF: problem, solution, value, beachhead market/TAM method, system of record, and moat.
 - [ ] Individual one-page PDF per member: one design choice tied to the week 10–13 readings.
 

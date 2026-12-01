@@ -2,37 +2,53 @@
 
 ClaimShift is a course-demo claims desk for small household contents damage. A customer supplies a description, damage photo, and purchase receipt. A LangSmith Fleet agent reviews the evidence under a fictional policy and proposes one of three outcomes: `REQUEST_EVIDENCE`, `PROPOSE_PAYMENT`, or `ADJUSTER_REVIEW`. A human adjuster makes the final decision; all payments are simulated.
 
-## Current working demo
-
-- A Fleet agent reviews claims using the instructions in [`Fleet_Agent/AGENTS.md`](Fleet_Agent/AGENTS.md).
-- The reusable `hhc01-claim-review` skill contains the HHC-01 v1 policy in [`Fleet_Agent/SKILL.md`](Fleet_Agent/SKILL.md).
-- The agent runs as `@ClaimShift` in the Slack `#claims-desk` channel. The live Fleet and Slack connections are configured in those services, not stored in this repository.
-- CLM-001 demonstrates missing-evidence routing. CLM-002 demonstrates reading an attached photo and receipt and proposing a **€60 simulated payment** from an €80 receipt, €200 policy limit, and €20 deductible.
-
-Changes to these local files do not update the live Fleet agent automatically; copy revised instructions or skill content into Fleet after editing.
-
-## Try CLM-002
-
-1. Create or open the ClaimShift agent in LangSmith Fleet and paste [`Fleet_Agent/AGENTS.md`](Fleet_Agent/AGENTS.md) into its instructions.
-2. Add a Fleet skill named `hhc01-claim-review`, using the description and policy instructions in [`Fleet_Agent/SKILL.md`](Fleet_Agent/SKILL.md).
-3. Connect the agent to Slack and invite it to `#claims-desk`.
-4. Attach [`damage-photo.png`](Demo_Claims/CLM-002/damage-photo.png) and [`purchase-receipt.pdf`](Demo_Claims/CLM-002/purchase-receipt.pdf) to a Slack message:
-
-   > @ClaimShift CLM-002: Yesterday I accidentally knocked over my table lamp and it broke. Review the attached evidence under HHC-01 v1.
-
-The expected proposal is `PROPOSE_PAYMENT` with `max(0, min(€80, €200) - €20) = €60` simulated. The agent must say when it cannot access an attachment, and the adjuster remains responsible for approval.
-
-## Project files
+## Fleet package (Module 4)
 
 | File | Purpose |
 | --- | --- |
-| [`Concept.md`](Concept.md) | Startup concept and pitch narrative |
-| [`Implementation_Scope.md`](Implementation_Scope.md) | Implementation options and recommended demo |
-| [`Fleet_Agent/AGENTS.md`](Fleet_Agent/AGENTS.md) | Agent behavior and routing instructions |
-| [`Fleet_Agent/SKILL.md`](Fleet_Agent/SKILL.md) | Persistent HHC-01 v1 Fleet skill |
-| [`Fleet_Agent/DEMO_POLICY.md`](Fleet_Agent/DEMO_POLICY.md) | Standalone copy of the fictional demo policy |
-| [`Demo_Claims/CLM-002/`](Demo_Claims/CLM-002/) | Fictional photo and receipt for the complete-claim test |
+| [`Fleet_Agent/AGENTS.md`](Fleet_Agent/AGENTS.md) | Coordinator instructions and skill order |
+| [`Fleet_Agent/config.json`](Fleet_Agent/config.json) | Channels, schedule, design spec |
+| [`Fleet_Agent/tools.json`](Fleet_Agent/tools.json) | Slack + optional SoR / d1 tools |
+| [`Fleet_Agent/skills/*/SKILL.md`](Fleet_Agent/skills/) | Five skills (intake → curator) |
+| [`Fleet_Agent/lessons/HHC-01-active.md`](Fleet_Agent/lessons/HHC-01-active.md) | Approved lessons (`HHC-01-L01`) |
+| [`Fleet_Agent/Learning_Loop.md`](Fleet_Agent/Learning_Loop.md) | Correction → approval → CLM-003 / CLM-004 |
 
-## Next build steps
+Install all five skills in LangSmith Fleet and paste `AGENTS.md` into the agent instructions.
 
-The shared claim record, adjuster correction workflow, nightly curator, typed decision tool, and final assignment artifacts are still design work. See [`Implementation_Scope.md`](Implementation_Scope.md) for the proposed sequence. Keep the Fleet skill and standalone policy in sync when editing policy terms.
+## Demo claims
+
+| Case | Folder | Expected route |
+| --- | --- | --- |
+| A (missing docs) | [CLM-001](Demo_Claims/CLM-001/) | `REQUEST_EVIDENCE` |
+| B (lamp) | [CLM-002](Demo_Claims/CLM-002/) | `PROPOSE_PAYMENT` €60 |
+| C (water stain — teaches lesson) | [CLM-003](Demo_Claims/CLM-003/) | Adjuster corrects → `HHC-01-L01` |
+| D (applies lesson) | [CLM-004](Demo_Claims/CLM-004/) | `ADJUSTER_REVIEW` cites L01 |
+
+## Try CLM-002
+
+1. Create ClaimShift in Fleet; paste [`Fleet_Agent/AGENTS.md`](Fleet_Agent/AGENTS.md).
+2. Add all skills under [`Fleet_Agent/skills/`](Fleet_Agent/skills/).
+3. Connect `#claims-desk` and `@ClaimShift`.
+4. Attach [`damage-photo.png`](Demo_Claims/CLM-002/damage-photo.png) and [`purchase-receipt.pdf`](Demo_Claims/CLM-002/purchase-receipt.pdf):
+
+   > @ClaimShift CLM-002: Yesterday I accidentally knocked over my table lamp and it broke. Review the attached evidence under HHC-01 v1.
+
+Expected: `PROPOSE_PAYMENT`, **€60** simulated (`max(0, min(80, 200) - 20)`).
+
+## Learning loop (C → D)
+
+1. Run CLM-003; adjuster posts correction (see [CLM-003 README](Demo_Claims/CLM-003/README.md)).
+2. Curator drafts `HHC-01-L01`; adjuster replies `APPROVE_LESSON HHC-01-L01` and set lesson `status: APPROVED` in `HHC-01-active.md` (or paste approved block from curator output).
+3. Run CLM-004; agent routes `ADJUSTER_REVIEW` with lesson cited — not payment despite photo + receipt.
+
+## Other docs
+
+| File | Purpose |
+| --- | --- |
+| [`Concept.md`](Concept.md) | Pitch narrative |
+| [`Implementation_Scope.md`](Implementation_Scope.md) | Build menu |
+| [`Fleet_Agent/DEMO_POLICY.md`](Fleet_Agent/DEMO_POLICY.md) | Standalone policy copy |
+
+Hand-in bundle: [`ClaimShift_Fleet.zip`](ClaimShift_Fleet.zip) (regenerate after edits with `zip` from `Fleet_Agent/`).
+
+Changes here do not update live Fleet automatically; copy into Fleet after edits.
