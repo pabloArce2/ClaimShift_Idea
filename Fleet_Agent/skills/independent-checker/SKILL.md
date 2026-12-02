@@ -32,7 +32,7 @@ slack_ready: true             # post only if PASS (or a person explicitly overri
 
 ## Regression set (replay after every lesson approval)
 
-From `config.json` → `memory.lesson_regression_set`. Expected results, also checked by `python3 -m unittest`:
+Expected results:
 
 | Claim | Before HHC-01-L01 | After HHC-01-L01 approved |
 |---|---|---|
@@ -43,5 +43,3 @@ From `config.json` → `memory.lesson_regression_set`. Expected results, also ch
 | CLM-014 radiator dripping for weeks | ADJUSTER_REVIEW (EXCLUSION_QUESTION) | ADJUSTER_REVIEW (EXCLUSION_QUESTION, LESSON:HHC-01-L01) |
 
 Post the table after replaying. If any row differs from what is expected, recommend `REJECT_LESSON` or narrowing the lesson's trigger.
-
-The full catalog of 22 claims and their expected routes is in `Demo_Claims/README.md`.

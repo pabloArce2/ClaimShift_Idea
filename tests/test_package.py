@@ -118,6 +118,23 @@ class AgentsAndConfig(unittest.TestCase):
         for time in ("22:00", "07:00", "10:00, 13:00 and 16:00"):
             self.assertIn(time, AGENTS)
 
+    def test_regression_set_is_spelled_out_where_fleet_can_read_it(self):
+        """Fleet never loads config.json, so the agent-facing files repeat the regression set."""
+        claims = CFG["memory"]["lesson_regression_set"]
+        listed = ", ".join(claims[:-1]) + " and " + claims[-1]
+        self.assertIn(listed, AGENTS)
+        self.assertIn(listed, skill_text("claims-curator"))
+        for claim_id in claims:
+            self.assertIn(claim_id, skill_text("independent-checker"))
+
+    def test_agent_facing_files_only_reference_what_fleet_has(self):
+        texts = {"AGENTS.md": AGENTS, "lessons": paths.LESSONS.read_text(encoding="utf-8")}
+        texts.update({name: skill_text(name) for name in CFG["skills_installed"]})
+        for name, text in texts.items():
+            for outside in ("config.json", "engine/", "tests/", "Demo_Claims", "python3", "mcp_server", "../"):
+                with self.subTest(file=name, reference=outside):
+                    self.assertNotIn(outside, text)
+
     def test_people_handles_are_used_consistently(self):
         for key in ("adjusters", "oncall", "senior_adjuster", "ops_lead"):
             self.assertIn(f"`{CFG['people'][key]}`", AGENTS)

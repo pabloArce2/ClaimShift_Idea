@@ -34,7 +34,7 @@ Do not change any routing yet.
    - `trigger_pattern`: check answers only
    - `instruction_change`: the route and reason to use
    - `does_not_apply_to`: the nearest cases that must stay unchanged (for HHC-01-L01, spills by the customer: CLM-012)
-   - `source_claim_ids` and `regression` (from `config.json` → `memory.lesson_regression_set`)
+   - `source_claim_ids` and `regression` (the regression set: CLM-002, CLM-003, CLM-004, CLM-012 and CLM-014)
 5. Post the draft to `#claims-desk` marked `PENDING_APPROVAL`, mentioning `@claims-adjusters`.
 
 **A scheduled run never edits memory files.** Fleet would stop and wait for an approval that nobody sees at 22:00; drafting in Slack keeps the nightly run unattended and safe.

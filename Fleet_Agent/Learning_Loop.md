@@ -54,7 +54,7 @@ The nightly curator only *drafts* in Slack. Fleet's docs warn that a scheduled r
 | 6 | CLM-012 | APPROVED | Still `PROPOSE_PAYMENT` €70: the lesson does not over-reach |
 | 7 | CLM-002 | APPROVED | Still `PROPOSE_PAYMENT` €60 |
 
-Locally: `python3 -m engine replay` prints the same comparison. `tests/test_demo_claims.py` asserts it on every run.
+In the project repository, `python3 -m engine replay` prints the same comparison and the test suite asserts it. For the local engine, each new lesson also needs its trigger added to `engine/lessons.py` (a few lines, written in check answers).
 
 ## Measuring whether the loop helps
 
@@ -70,4 +70,4 @@ A lesson is good if it lowers overrides without raising errors elsewhere. The di
 
 ## Mapping to the readings
 
-See [`../Readings_Map.md`](../Readings_Map.md) for the full map. In short: agents flag and a curator updates (LangChain's knowledge factory); memory is consolidated offline and people approve what is injected (Anthropic's agent memory); the firm owns its learning loop independent of any one model (Nadella); and the record of corrections becomes the company's intelligence instead of a management layer (Dorsey).
+See `Readings_Map.md` in the project repository for the full map. In short: agents flag and a curator updates (LangChain's knowledge factory); memory is consolidated offline and people approve what is injected (Anthropic's agent memory); the firm owns its learning loop independent of any one model (Nadella); and the record of corrections becomes the company's intelligence instead of a management layer (Dorsey).

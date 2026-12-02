@@ -1,6 +1,6 @@
 # HHC-01 v1: lessons
 
-Every lesson the curator has drafted, with its status. A lesson is **active** only when its status is `APPROVED` here **and** it is listed under *Active lessons* in `AGENTS.md`. The claims-curator skill keeps both in step; `tests/test_package.py` fails if they disagree.
+Every lesson the curator has drafted, with its status. A lesson is **active** only when its status is `APPROVED` here **and** it is listed under *Active lessons* in `AGENTS.md`. The claims-curator skill keeps both in step.
 
 Statuses: `PENDING` (drafted, waiting for `APPROVE_LESSON`) · `APPROVED` · `REJECTED` · `RETIRED` (policy changed or the lesson over-reached).
 
@@ -45,5 +45,3 @@ Route `ADJUSTER_REVIEW` with reason `LESSON:HHC-01-L01`; simulated payout `Not c
 ## Adding a lesson
 
 The curator posts a draft marked `PENDING_APPROVAL` → an adjuster replies `APPROVE_LESSON <id>` → ClaimShift sets `status` to `APPROVED` here and adds one line to *Active lessons* in `AGENTS.md` → Fleet asks a person to approve the memory edit → the regression set is replayed.
-
-For the local engine, a new lesson also needs its trigger added to `engine/lessons.py`. The trigger is written in check answers, so this is a few lines.

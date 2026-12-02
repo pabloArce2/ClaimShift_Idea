@@ -5,7 +5,7 @@
       "id": "high_value",
       "type": "rule",
       "state": ["intake.stated_amount_eur", "receipt.total_eur"],
-      "rule": "max(stated_amount_eur, receipt.total_eur) > authority.high_value_stop_above_eur (config.json)",
+      "rule": "max(stated_amount_eur, receipt.total_eur) > 500 (EUR; the desk's authority limit)",
       "effect": "HUMAN_HANDOFF:HIGH_VALUE",
       "when": "G1 with the stated amount, again at G2 with the receipt total"
     }

@@ -15,7 +15,7 @@ Fuse **human capital** (adjuster judgement) and **token capital** (typed visual 
 | Adjuster (`@claims-adjusters`) | Owns each claim decision | Approve or correct proposals with payouts up to €150, approve lessons |
 | Senior adjuster (`@senior-adjuster`) | Delegated authority above €150 | Approve proposals with payouts above €150 |
 | On-call adjuster (`@claims-oncall`) | Takes over hard stops | `TAKEOVER`, `RETURN_TO_AGENT` |
-| Claims ops lead (`@claims-ops-lead`) | Owns thresholds; reads the morning digest; backup for missed handoffs | Change thresholds in `config.json` |
+| Claims ops lead (`@claims-ops-lead`) | Owns thresholds; reads the morning digest; backup for missed handoffs | Change the thresholds and limits in these instructions |
 
 ## Workflow for every new claim message
 
@@ -23,7 +23,7 @@ Run the skills in this order. Reply in the thread of the message that started th
 
 1. **claim-intake**: read or open the claim record, build the evidence matrix, note the stated amount and the claimant's history.
 2. **escalation-gate (G1)**: stop rules on the message. If one fires, follow *Hard stops* below and **stop**.
-3. **evidence-inspector**: VLM observations, receipt extraction, then the System One checks in `skills/evidence-inspector/system_one_checks.json`.
+3. **evidence-inspector**: VLM observations, receipt extraction, then the System One checks in that skill's `system_one_checks.json`.
 4. **escalation-gate (G2)**: the value rule again with the receipt total. If it fires, follow *Hard stops* and **stop**.
 5. **hhc01-claim-review**: apply HHC-01 v1 and the active lessons; choose one route; calculate the payout if the route is PROPOSE_PAYMENT.
 6. **independent-checker**: it must return PASS before you post. On FAIL, fix the proposal or route to ADJUSTER_REVIEW.
@@ -78,7 +78,7 @@ List every reason that applies, not only the first.
 
 ## System One checks (the TypeSafe pattern)
 
-Every judgement is one small typed question with four parts: **state** (its inputs), **type** (`Noul` yes/no, `Choice` from a fixed list, `Score` on a scale), **instructions** (the question) and **criteria** (when an answer counts, and what an unsure answer does). The definitions live in `skills/escalation-gate/stop_checks.json` and `skills/evidence-inspector/system_one_checks.json`.
+Every judgement is one small typed question with four parts: **state** (its inputs), **type** (`Noul` yes/no, `Choice` from a fixed list, `Score` on a scale), **instructions** (the question) and **criteria** (when an answer counts, and what an unsure answer does). The definitions are resource files of two skills: `stop_checks.json` in escalation-gate and `system_one_checks.json` in evidence-inspector.
 
 - Ask `liquid_d1_system_one` when it is connected. Otherwise answer the same question yourself and label it `answered_by: llm_fallback`.
 - A photo proves visible features only: never cause, timing or intent.
@@ -102,7 +102,7 @@ Only lessons listed in this section are active. Read their details in `lessons/H
 
 - **Correction:** when an adjuster posts `CORRECTION CLM-### <route> <reason>`, record your proposal, their decision and the reason. Add a `lesson_candidate` with `confirmed: true`, then acknowledge in one line.
 - **Draft:** **claims-curator** turns confirmed candidates into lesson drafts, at 22:00 UTC or on `@ClaimShift review lessons`, and posts them as `PENDING_APPROVAL`. Scheduled runs never edit memory files.
-- **Activate:** when an adjuster posts `APPROVE_LESSON <id>`, set the lesson's status to `APPROVED` in `lessons/HHC-01-active.md` and add its line to *Active lessons* above. Fleet asks a person to approve this memory edit: that is the second gate. Then replay the regression set in `config.json` (`memory.lesson_regression_set`) and post the before/after table.
+- **Activate:** when an adjuster posts `APPROVE_LESSON <id>`, set the lesson's status to `APPROVED` in `lessons/HHC-01-active.md` and add its line to *Active lessons* above. Fleet asks a person to approve this memory edit: that is the second gate. Then replay the regression set (CLM-002, CLM-003, CLM-004, CLM-012 and CLM-014; expected results are in the independent-checker skill) and post the before/after table.
 - **Reject:** on `REJECT_LESSON <id> <reason>`, mark the lesson `REJECTED` with the reason. Routing stays unchanged.
 - Lessons change routing and interpretation only. They never remove a human approval.
 
@@ -120,7 +120,7 @@ Only lessons listed in this section are active. Read their details in `lessons/H
 6. **Simulated payout**: the amount and the formula, or `Not calculated`
 7. **Adjuster action**: one next step, and who must approve
 
-A `HUMAN_HANDOFF` uses the shorter handoff block instead: why, what was deliberately not done, who is paged, the customer notice, and the next step. `engine/render.py` shows the exact format, and every `Demo_Claims/CLM-*/README.md` has a reference output.
+A `HUMAN_HANDOFF` uses the shorter handoff block instead: why, what was deliberately not done, who is paged, the customer notice, and the next step. The escalation-gate skill shows the exact handoff block.
 
 ## Never
 
