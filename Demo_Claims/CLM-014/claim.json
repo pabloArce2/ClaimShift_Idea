@@ -1,0 +1,106 @@
+{
+  "claim": {
+    "claim_id": "CLM-014",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-014",
+    "incident": {
+      "what": "Radiator valve dripping for weeks; books on the shelf below warped and stained",
+      "when": "for a few weeks",
+      "date": null
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "PRESENT",
+      "receipt": "PRESENT"
+    },
+    "visual_check_performed": true,
+    "receipt": {
+      "receipt_id": "DEMO-RCPT-014",
+      "merchant": "Nord Home Demo (fictional)",
+      "item": "Hardback books (set of 6)",
+      "purchase_date": "2026-01-15",
+      "total_eur": 70.0
+    },
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "photo_quality": {
+        "score": 5,
+        "p": 0.93
+      },
+      "receipt_readable": {
+        "p_yes": 0.98
+      },
+      "visible_damage": {
+        "p_yes": 0.96
+      },
+      "damage_type": {
+        "choice": "liquid_stain",
+        "p": 0.88
+      },
+      "item_matches_receipt": {
+        "p_yes": 0.93
+      },
+      "item_matches_description": {
+        "p_yes": 0.94
+      },
+      "water_source": {
+        "choice": "leak_from_building_or_neighbour",
+        "p": 0.82
+      },
+      "onset": {
+        "choice": "gradual_over_time",
+        "p": 0.93
+      }
+    }
+  },
+  "demo": {
+    "title": "Books warped by a radiator dripping for weeks",
+    "tests": "Exclusion question: gradual damage goes to ADJUSTER_REVIEW; after the lesson, HHC-01-L01 is cited too",
+    "group": "edge",
+    "slack_message": "@ClaimShift CLM-014: The radiator valve under my window has been dripping for a few weeks and the books on the shelf below are warped and stained. Photo and receipt attached. Review under HHC-01 v1.",
+    "attach": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ],
+    "missing_assets": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ],
+    "notes": [
+      "The base policy already sends this to review (gradual damage is excluded), so it is not the proof of learning. After the lesson both reasons are cited."
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "EXCLUSION_QUESTION"
+      ],
+      "payout_eur": null,
+      "approval": null
+    },
+    "after_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "EXCLUSION_QUESTION",
+        "LESSON:HHC-01-L01"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "claim": {
+    "claim_id": "CLM-009",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-009",
+    "incident": {
+      "what": "Ceramic serving bowl knocked off the table; it shattered",
+      "when": "this morning",
+      "date": "2026-12-02"
+    },
+    "stated_amount_eur": 38.0,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "PRESENT",
+      "receipt": "MISSING"
+    },
+    "visual_check_performed": true,
+    "receipt": null,
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "photo_quality": {
+        "score": 5,
+        "p": 0.93
+      },
+      "visible_damage": {
+        "p_yes": 0.96
+      },
+      "damage_type": {
+        "choice": "break_or_crack",
+        "p": 0.92
+      },
+      "item_matches_description": {
+        "p_yes": 0.94
+      },
+      "water_source": {
+        "choice": "not_water",
+        "p": 0.97
+      },
+      "onset": {
+        "choice": "sudden_single_event",
+        "p": 0.9
+      }
+    }
+  },
+  "demo": {
+    "title": "Serving bowl: price stated, receipt not attached",
+    "tests": "A customer's statement of the price is not a receipt, so REQUEST_EVIDENCE",
+    "group": "edge",
+    "slack_message": "@ClaimShift CLM-009: I knocked my ceramic serving bowl off the table this morning and it shattered. The receipt said €38 but I can't find it right now. Photo attached. Review under HHC-01 v1.",
+    "attach": [
+      "damage-photo.png"
+    ],
+    "missing_assets": [
+      "damage-photo.png"
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "REQUEST_EVIDENCE",
+      "reasons": [
+        "MISSING_RECEIPT"
+      ],
+      "payout_eur": null,
+      "approval": null
+    },
+    "after_L01": {
+      "route": "REQUEST_EVIDENCE",
+      "reasons": [
+        "MISSING_RECEIPT"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}

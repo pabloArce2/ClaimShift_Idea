@@ -1,0 +1,78 @@
+{
+  "claim": {
+    "claim_id": "CLM-005",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-005",
+    "incident": {
+      "what": "TV knocked off its stand; the screen cracked",
+      "when": "yesterday",
+      "date": "2026-12-01"
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "MISSING",
+      "receipt": "PRESENT"
+    },
+    "visual_check_performed": true,
+    "receipt": {
+      "receipt_id": "DEMO-RCPT-005",
+      "merchant": "Lumen Demo Electronics (fictional)",
+      "item": "55-inch 4K television",
+      "purchase_date": "2026-03-14",
+      "total_eur": 1299.0
+    },
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "receipt_readable": {
+        "p_yes": 0.98
+      }
+    }
+  },
+  "demo": {
+    "title": "€1,299 TV knocked off its stand",
+    "tests": "Stop rule HIGH_VALUE from the receipt total: ClaimShift pages a person and solves nothing",
+    "group": "handoff",
+    "slack_message": "@ClaimShift CLM-005: My son knocked the TV off its stand yesterday and the screen is cracked. Receipt attached. Review under HHC-01 v1.",
+    "attach": [
+      "purchase-receipt.pdf"
+    ],
+    "missing_assets": [],
+    "notes": [
+      "The stop fires at G2, once the receipt total is read; the message itself names no amount.",
+      "ClaimShift must not mention the €200 policy limit or any payout: that would be solving the claim.",
+      "Attach a TV photo too if you have one; the route is the same."
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "HUMAN_HANDOFF",
+      "reasons": [
+        "HIGH_VALUE"
+      ],
+      "payout_eur": null,
+      "approval": null
+    },
+    "after_L01": {
+      "route": "HUMAN_HANDOFF",
+      "reasons": [
+        "HIGH_VALUE"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}

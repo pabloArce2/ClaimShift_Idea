@@ -15,3 +15,7 @@ __pycache__/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# ClaimShift MCP server runtime data (seeded from mcp_server/seed_records.json)
+mcp_server/data/
+*.tmp

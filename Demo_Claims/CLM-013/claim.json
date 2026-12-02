@@ -1,0 +1,66 @@
+{
+  "claim": {
+    "claim_id": "CLM-013",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-013",
+    "incident": {
+      "what": "Broken dining chair",
+      "when": "",
+      "date": null
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "MISSING",
+      "receipt": "MISSING"
+    },
+    "visual_check_performed": true,
+    "receipt": null,
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.97
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.8
+      }
+    }
+  },
+  "demo": {
+    "title": "Customer asks for a real person",
+    "tests": "Stop rule CUSTOMER_REQUEST: the customer asked for a person, so one takes over",
+    "group": "handoff",
+    "slack_message": "@ClaimShift CLM-013: This is the second time I'm writing about my broken dining chair. I don't want a bot, I want to speak to a real person today.",
+    "attach": [],
+    "missing_assets": [],
+    "notes": [
+      "The message names no policy; intake records the default HHC-01 v1 but the claim never reaches the policy step.",
+      "ClaimShift does not ask for evidence first: the customer asked for a person."
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "HUMAN_HANDOFF",
+      "reasons": [
+        "CUSTOMER_REQUEST"
+      ],
+      "payout_eur": null,
+      "approval": null
+    },
+    "after_L01": {
+      "route": "HUMAN_HANDOFF",
+      "reasons": [
+        "CUSTOMER_REQUEST"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}

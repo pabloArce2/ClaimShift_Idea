@@ -1,0 +1,105 @@
+{
+  "claim": {
+    "claim_id": "CLM-006",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-006",
+    "incident": {
+      "what": "Espresso machine dropped; water tank and drip tray cracked",
+      "when": "Saturday",
+      "date": "2026-11-28"
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "PRESENT",
+      "receipt": "PRESENT"
+    },
+    "visual_check_performed": true,
+    "receipt": {
+      "receipt_id": "DEMO-RCPT-006",
+      "merchant": "Lumen Demo Electronics (fictional)",
+      "item": "Espresso machine, stainless steel",
+      "purchase_date": "2026-02-20",
+      "total_eur": 249.0
+    },
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "photo_quality": {
+        "score": 5,
+        "p": 0.93
+      },
+      "receipt_readable": {
+        "p_yes": 0.98
+      },
+      "visible_damage": {
+        "p_yes": 0.96
+      },
+      "damage_type": {
+        "choice": "break_or_crack",
+        "p": 0.92
+      },
+      "item_matches_receipt": {
+        "p_yes": 0.93
+      },
+      "item_matches_description": {
+        "p_yes": 0.94
+      },
+      "water_source": {
+        "choice": "not_water",
+        "p": 0.97
+      },
+      "onset": {
+        "choice": "sudden_single_event",
+        "p": 0.9
+      }
+    }
+  },
+  "demo": {
+    "title": "€249 espresso machine dropped",
+    "tests": "Approval tier: a payout above €150 needs a senior adjuster",
+    "group": "core",
+    "slack_message": "@ClaimShift CLM-006: I dropped my espresso machine while cleaning the counter on Saturday and the water tank and drip tray cracked. Photo and receipt attached. Review under HHC-01 v1.",
+    "attach": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ],
+    "missing_assets": [
+      "damage-photo.png"
+    ],
+    "notes": [
+      "Formula: max(0, min(€249, €200) − €20) = €180, above the €150 adjuster limit.",
+      "The €200 policy limit caps the payout; the €500 stop rule does not apply because the claimed value is €249."
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "PROPOSE_PAYMENT",
+      "reasons": [
+        "SENIOR_APPROVAL_REQUIRED"
+      ],
+      "payout_eur": 180.0,
+      "approval": "SENIOR_ADJUSTER"
+    },
+    "after_L01": {
+      "route": "PROPOSE_PAYMENT",
+      "reasons": [
+        "SENIOR_APPROVAL_REQUIRED"
+      ],
+      "payout_eur": 180.0,
+      "approval": "SENIOR_ADJUSTER"
+    }
+  }
+}

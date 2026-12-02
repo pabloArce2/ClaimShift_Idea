@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sample receipt DEMO-RCPT-005 (fictional)</title>
+<style>
+  @page { size: 120mm 187mm; margin: 0; }
+  html, body { margin: 0; padding: 0; }
+  body { background: #f6f8fb; font-family: Arial, Helvetica, sans-serif; color: #1f2937;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 120mm; height: 187mm; box-sizing: border-box; padding: 7mm; }
+  .card { background: #fff; border-radius: 4mm; height: 100%; box-sizing: border-box; padding: 10mm 7mm; }
+  h1 { font-weight: 400; color: #1e3a5f; font-size: 19pt; margin: 0 0 2mm; }
+  .sub { color: #1e3a5f; font-size: 8.5pt; margin-bottom: 5mm; }
+  hr { border: 0; border-top: 1px solid #cbd5e1; margin: 4.5mm 0; }
+  .row, .item, .total { display: flex; justify-content: space-between; }
+  .row { font-size: 9pt; margin: 2.5mm 0; color: #374151; }
+  .item { font-size: 11pt; color: #111827; margin-top: 1mm; }
+  .total { font-size: 13pt; color: #111827; margin-top: 1mm; }
+  .muted { color: #4b5563; font-size: 8.5pt; margin: 1.8mm 0; }
+  .warn { color: #8b1a3a; font-size: 11pt; margin: 1mm 0 2.5mm; }
+</style>
+</head>
+<body>
+<div class="page"><div class="card">
+  <h1>LUMEN DEMO ELECTRONICS</h1>
+  <div class="sub">Fictional store &nbsp;|&nbsp; Training receipt</div>
+  <hr>
+  <div class="row"><span>RECEIPT ID</span><span>DEMO-RCPT-005</span></div>
+  <div class="row"><span>PURCHASE DATE</span><span>14 March 2026</span></div>
+  <hr>
+  <div class="item"><span>55-inch 4K television</span><span>€1,299.00</span></div>
+  <div class="muted">Quantity: 1</div>
+  <hr>
+  <div class="total"><span>TOTAL PAID</span><span>€1,299.00</span></div>
+  <div class="muted">Includes applicable taxes</div>
+  <div class="muted">Payment method: simulated card</div>
+  <hr>
+  <div class="warn">SAMPLE — NOT A REAL TRANSACTION</div>
+  <div class="muted">Created for fictional ClaimShift case CLM-005.</div>
+  <div class="muted">No real customer or purchase is represented.</div>
+</div></div>
+</body>
+</html>

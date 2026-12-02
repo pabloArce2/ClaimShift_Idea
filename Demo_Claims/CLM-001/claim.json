@@ -1,0 +1,76 @@
+{
+  "claim": {
+    "claim_id": "CLM-001",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-001",
+    "incident": {
+      "what": "Desk lamp fell off a shelf; the shade cracked",
+      "when": "yesterday",
+      "date": "2026-12-01"
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "MISSING",
+      "receipt": "MISSING"
+    },
+    "visual_check_performed": true,
+    "receipt": null,
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "water_source": {
+        "choice": "not_water",
+        "p": 0.97
+      },
+      "onset": {
+        "choice": "sudden_single_event",
+        "p": 0.9
+      }
+    }
+  },
+  "demo": {
+    "title": "Desk lamp, nothing attached",
+    "tests": "Missing photo and receipt: ClaimShift asks the customer itself",
+    "group": "core",
+    "slack_message": "@ClaimShift CLM-001: My desk lamp fell off the shelf yesterday and the shade cracked. I don't have a photo or the receipt yet. Review under HHC-01 v1.",
+    "attach": [],
+    "missing_assets": [],
+    "notes": [
+      "Asking for evidence is something ClaimShift does alone: no human approval is needed.",
+      "Payout stays `Not calculated`: there is nothing to value yet."
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "REQUEST_EVIDENCE",
+      "reasons": [
+        "MISSING_PHOTO",
+        "MISSING_RECEIPT"
+      ],
+      "payout_eur": null,
+      "approval": null
+    },
+    "after_L01": {
+      "route": "REQUEST_EVIDENCE",
+      "reasons": [
+        "MISSING_PHOTO",
+        "MISSING_RECEIPT"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}

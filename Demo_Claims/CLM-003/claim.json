@@ -1,0 +1,111 @@
+{
+  "claim": {
+    "claim_id": "CLM-003",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-003",
+    "incident": {
+      "what": "Water from a burst pipe in the flat above soaked a linen sofa cushion",
+      "when": "Tuesday night",
+      "date": "2026-12-01"
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "PRESENT",
+      "receipt": "PRESENT"
+    },
+    "visual_check_performed": true,
+    "receipt": {
+      "receipt_id": "DEMO-RCPT-003",
+      "merchant": "Nord Home Demo (fictional)",
+      "item": "Linen sofa cushion 50x50",
+      "purchase_date": "2026-09-02",
+      "total_eur": 45.0
+    },
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "photo_quality": {
+        "score": 4,
+        "p": 0.9
+      },
+      "receipt_readable": {
+        "p_yes": 0.98
+      },
+      "visible_damage": {
+        "p_yes": 0.96
+      },
+      "damage_type": {
+        "choice": "liquid_stain",
+        "p": 0.91
+      },
+      "item_matches_receipt": {
+        "p_yes": 0.9
+      },
+      "item_matches_description": {
+        "p_yes": 0.93
+      },
+      "water_source": {
+        "choice": "leak_from_building_or_neighbour",
+        "p": 0.94
+      },
+      "onset": {
+        "choice": "sudden_single_event",
+        "p": 0.86
+      }
+    }
+  },
+  "demo": {
+    "title": "Cushion soaked by a burst pipe upstairs (teaches the lesson)",
+    "tests": "Learning loop, step 1: the agent proposes payment, an adjuster corrects it, the curator drafts HHC-01-L01",
+    "group": "core",
+    "slack_message": "@ClaimShift CLM-003: On Tuesday night a pipe burst in the flat upstairs and water came through my ceiling onto the sofa. My linen cushion was soaked and now has a big brown stain. Photo and receipt attached. Review under HHC-01 v1.",
+    "attach": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ],
+    "missing_assets": [
+      "damage-photo.png"
+    ],
+    "notes": [
+      "If your agent routes this claim to review on the first run anyway, that is not wrong: post the correction regardless. The proof of learning is CLM-004 before vs after."
+    ],
+    "script": [
+      "Check that HHC-01-L01 is `PENDING` in `lessons/HHC-01-active.md` and that the Active lessons index in `AGENTS.md` is empty.",
+      "Post the message with the photo and receipt. Expected: `PROPOSE_PAYMENT` €25.00 (the base policy has no rule about leaks).",
+      "As the adjuster, reply in the thread: `CORRECTION CLM-003 ADJUSTER_REVIEW Water that came from another flat needs an adjuster: the photo shows a stain, not when or how quickly the water arrived, and the upstairs owner's or the building's insurer may be liable first. Payout not calculated.`",
+      "ClaimShift records the correction next to its proposal and adds a `lesson_candidate` (confirmed: true).",
+      "Post `@ClaimShift review lessons` (or wait for the 22:00 UTC curator run). Expected: a HHC-01-L01 draft marked `PENDING_APPROVAL`.",
+      "Reply `APPROVE_LESSON HHC-01-L01`, then approve Fleet's memory-edit request. ClaimShift sets the lesson to `APPROVED` and adds it to the Active lessons index.",
+      "Re-run CLM-004, then run CLM-012 and CLM-002 as regression checks."
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "PROPOSE_PAYMENT",
+      "reasons": [],
+      "payout_eur": 25.0,
+      "approval": "ADJUSTER"
+    },
+    "after_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "LESSON:HHC-01-L01"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}

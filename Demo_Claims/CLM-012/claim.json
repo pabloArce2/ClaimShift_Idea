@@ -1,0 +1,101 @@
+{
+  "claim": {
+    "claim_id": "CLM-012",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-012",
+    "incident": {
+      "what": "Knocked over a vase; the water soaked into a cotton rug",
+      "when": "yesterday evening",
+      "date": "2026-12-01"
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "PRESENT",
+      "receipt": "PRESENT"
+    },
+    "visual_check_performed": true,
+    "receipt": {
+      "receipt_id": "DEMO-RCPT-012",
+      "merchant": "Nord Home Demo (fictional)",
+      "item": "Cotton flat-weave rug 120x180",
+      "purchase_date": "2026-04-09",
+      "total_eur": 90.0
+    },
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "photo_quality": {
+        "score": 5,
+        "p": 0.93
+      },
+      "receipt_readable": {
+        "p_yes": 0.98
+      },
+      "visible_damage": {
+        "p_yes": 0.96
+      },
+      "damage_type": {
+        "choice": "liquid_stain",
+        "p": 0.92
+      },
+      "item_matches_receipt": {
+        "p_yes": 0.93
+      },
+      "item_matches_description": {
+        "p_yes": 0.94
+      },
+      "water_source": {
+        "choice": "spill_by_insured",
+        "p": 0.93
+      },
+      "onset": {
+        "choice": "sudden_single_event",
+        "p": 0.9
+      }
+    }
+  },
+  "demo": {
+    "title": "Vase knocked over onto a cotton rug",
+    "tests": "Lesson scope: a spill by the customer stays PROPOSE_PAYMENT after HHC-01-L01",
+    "group": "core",
+    "slack_message": "@ClaimShift CLM-012: Yesterday evening I knocked over a vase of flowers and the water soaked into my cotton rug, leaving a big stain. Photo and receipt attached. Review under HHC-01 v1.",
+    "attach": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ],
+    "missing_assets": [
+      "damage-photo.png"
+    ],
+    "notes": [
+      "A good lesson is narrow. HHC-01-L01 is about water from somewhere else; this spill is the customer's own accident.",
+      "If this claim flips to review after the lesson, the lesson is too broad: reject or narrow it."
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "PROPOSE_PAYMENT",
+      "reasons": [],
+      "payout_eur": 70.0,
+      "approval": "ADJUSTER"
+    },
+    "after_L01": {
+      "route": "PROPOSE_PAYMENT",
+      "reasons": [],
+      "payout_eur": 70.0,
+      "approval": "ADJUSTER"
+    }
+  }
+}

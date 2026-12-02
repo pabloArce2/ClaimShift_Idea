@@ -1,0 +1,46 @@
+{
+  "_comment": "Fictional seed data for the demo. Copied to mcp_server/data/records.json on first run (that file is git-ignored). CLM-002 lets CLM-011 find a reused receipt; CLM-090 and CLM-091 give demo-customer-021 two earlier claims for CLM-021.",
+  "claims": {
+    "CLM-002": {
+      "claim_id": "CLM-002",
+      "claimant": "demo-customer-002",
+      "receipt_ids": ["DEMO-RCPT-002"],
+      "entries": [
+        {"seq": 1, "at": "2026-12-01T09:02:00Z", "entry_type": "submission", "author": "demo-customer-002",
+         "data": {"claimant": "demo-customer-002", "text": "Yesterday I accidentally knocked over my table lamp and it broke. Photo and receipt attached.", "files": ["damage-photo.png", "purchase-receipt.pdf"]}},
+        {"seq": 2, "at": "2026-12-01T09:02:20Z", "entry_type": "intake", "author": "ClaimShift",
+         "data": {"policy_version": "HHC-01 v1", "evidence": {"description": "PRESENT", "photo": "PRESENT", "receipt": "PRESENT"}}},
+        {"seq": 3, "at": "2026-12-01T09:02:45Z", "entry_type": "observations", "author": "ClaimShift",
+         "data": {"receipt": {"receipt_id": "DEMO-RCPT-002", "item": "Ceramic table lamp", "purchase_date": "2026-10-10", "total_eur": 80.0}, "answered_by": "llm_fallback"}},
+        {"seq": 4, "at": "2026-12-01T09:03:00Z", "entry_type": "proposal", "author": "ClaimShift",
+         "data": {"route": "PROPOSE_PAYMENT", "payout_eur": 60.0, "approval": "ADJUSTER"}},
+        {"seq": 5, "at": "2026-12-01T09:20:00Z", "entry_type": "adjuster_decision", "author": "@claims-adjusters",
+         "data": {"decision": "approved as proposed"}},
+        {"seq": 6, "at": "2026-12-01T09:20:05Z", "entry_type": "final", "author": "@claims-adjusters",
+         "data": {"final_status": "SIMULATED_PAYMENT", "amount_eur": 60.0, "decided_by": "@claims-adjusters", "note": "", "simulated": true}}
+      ]
+    },
+    "CLM-090": {
+      "claim_id": "CLM-090",
+      "claimant": "demo-customer-021",
+      "receipt_ids": ["DEMO-RCPT-090"],
+      "entries": [
+        {"seq": 1, "at": "2026-04-14T10:00:00Z", "entry_type": "submission", "author": "demo-customer-021",
+         "data": {"claimant": "demo-customer-021", "text": "Dropped a glass vase.", "receipt": {"receipt_id": "DEMO-RCPT-090"}}},
+        {"seq": 2, "at": "2026-04-14T11:00:00Z", "entry_type": "final", "author": "@claims-adjusters",
+         "data": {"final_status": "SIMULATED_PAYMENT", "amount_eur": 18.0, "decided_by": "@claims-adjusters", "note": "", "simulated": true}}
+      ]
+    },
+    "CLM-091": {
+      "claim_id": "CLM-091",
+      "claimant": "demo-customer-021",
+      "receipt_ids": ["DEMO-RCPT-091"],
+      "entries": [
+        {"seq": 1, "at": "2026-09-03T15:30:00Z", "entry_type": "submission", "author": "demo-customer-021",
+         "data": {"claimant": "demo-customer-021", "text": "Cracked a ceramic teapot.", "receipt": {"receipt_id": "DEMO-RCPT-091"}}},
+        {"seq": 2, "at": "2026-09-03T16:10:00Z", "entry_type": "final", "author": "@claims-adjusters",
+         "data": {"final_status": "SIMULATED_PAYMENT", "amount_eur": 24.0, "decided_by": "@claims-adjusters", "note": "", "simulated": true}}
+      ]
+    }
+  }
+}

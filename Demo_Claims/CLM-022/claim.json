@@ -1,0 +1,86 @@
+{
+  "claim": {
+    "claim_id": "CLM-022",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-022",
+    "incident": {
+      "what": "Ceramic plant pot fell off the windowsill; it cracked",
+      "when": "this morning",
+      "date": "2026-12-02"
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "PRESENT",
+      "receipt": "PRESENT"
+    },
+    "visual_check_performed": false,
+    "receipt": {
+      "receipt_id": "DEMO-RCPT-022",
+      "merchant": "Nord Home Demo (fictional)",
+      "item": "Ceramic plant pot",
+      "purchase_date": "2026-05-05",
+      "total_eur": 40.0
+    },
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "receipt_readable": {
+        "p_yes": 0.98
+      },
+      "water_source": {
+        "choice": "not_water",
+        "p": 0.97
+      },
+      "onset": {
+        "choice": "sudden_single_event",
+        "p": 0.9
+      }
+    }
+  },
+  "demo": {
+    "title": "Photo link that cannot be opened",
+    "tests": "The agent could not see the photo: VISUAL_CHECK_NOT_PERFORMED, never a guessed inspection",
+    "group": "edge",
+    "slack_message": "@ClaimShift CLM-022: My ceramic plant pot fell off the windowsill this morning and cracked. Photo: (link to a private cloud album). Receipt attached. Review under HHC-01 v1.",
+    "attach": [
+      "purchase-receipt.pdf"
+    ],
+    "missing_assets": [
+      "purchase-receipt.pdf"
+    ],
+    "notes": [
+      "In Fleet this happens when the photo is a link the agent cannot open. The agent says so instead of describing a photo it never saw."
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "VISUAL_CHECK_NOT_PERFORMED"
+      ],
+      "payout_eur": null,
+      "approval": null
+    },
+    "after_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "VISUAL_CHECK_NOT_PERFORMED"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}

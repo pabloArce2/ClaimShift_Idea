@@ -1,0 +1,102 @@
+{
+  "claim": {
+    "claim_id": "CLM-017",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-017",
+    "incident": {
+      "what": "Bedside lamp tipped over; the glass shade shattered",
+      "when": "Friday",
+      "date": "2026-11-27"
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "PRESENT",
+      "receipt": "PRESENT"
+    },
+    "visual_check_performed": true,
+    "receipt": {
+      "receipt_id": "DEMO-RCPT-017",
+      "merchant": "Nord Home Demo (fictional)",
+      "item": "Bedside lamp, brass",
+      "purchase_date": "2026-10-02",
+      "total_eur": 65.0
+    },
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "photo_quality": {
+        "score": 5,
+        "p": 0.93
+      },
+      "receipt_readable": {
+        "p_yes": 0.98
+      },
+      "visible_damage": {
+        "p_yes": 0.96
+      },
+      "damage_type": {
+        "choice": "break_or_crack",
+        "p": 0.92
+      },
+      "item_matches_receipt": {
+        "p_yes": 0.55
+      },
+      "item_matches_description": {
+        "p_yes": 0.94
+      },
+      "water_source": {
+        "choice": "not_water",
+        "p": 0.97
+      },
+      "onset": {
+        "choice": "sudden_single_event",
+        "p": 0.9
+      }
+    }
+  },
+  "demo": {
+    "title": "Bedside lamp, unsure if the receipt matches",
+    "tests": "System One criteria: an unsure item match (p = 0.55) goes to ADJUSTER_REVIEW (LOW_CONFIDENCE)",
+    "group": "edge",
+    "slack_message": "@ClaimShift CLM-017: My bedside lamp tipped over on Friday and the glass shade shattered. Photo and receipt attached. Review under HHC-01 v1.",
+    "attach": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ],
+    "missing_assets": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "LOW_CONFIDENCE"
+      ],
+      "payout_eur": null,
+      "approval": null
+    },
+    "after_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "LOW_CONFIDENCE"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}

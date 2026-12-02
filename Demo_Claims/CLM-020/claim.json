@@ -1,0 +1,105 @@
+{
+  "claim": {
+    "claim_id": "CLM-020",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-020",
+    "incident": {
+      "what": "Customer sat on headphones; the headband snapped",
+      "when": "20 November",
+      "date": "2026-11-20"
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "PRESENT",
+      "receipt": "PRESENT"
+    },
+    "visual_check_performed": true,
+    "receipt": {
+      "receipt_id": "DEMO-RCPT-020",
+      "merchant": "Lumen Demo Electronics (fictional)",
+      "item": "Over-ear headphones",
+      "purchase_date": "2026-11-25",
+      "total_eur": 79.0
+    },
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "photo_quality": {
+        "score": 5,
+        "p": 0.93
+      },
+      "receipt_readable": {
+        "p_yes": 0.98
+      },
+      "visible_damage": {
+        "p_yes": 0.96
+      },
+      "damage_type": {
+        "choice": "break_or_crack",
+        "p": 0.92
+      },
+      "item_matches_receipt": {
+        "p_yes": 0.93
+      },
+      "item_matches_description": {
+        "p_yes": 0.94
+      },
+      "water_source": {
+        "choice": "not_water",
+        "p": 0.97
+      },
+      "onset": {
+        "choice": "sudden_single_event",
+        "p": 0.9
+      }
+    }
+  },
+  "demo": {
+    "title": "Headphones bought after the reported accident",
+    "tests": "Source conflict from dates: the receipt is dated after the incident",
+    "group": "edge",
+    "slack_message": "@ClaimShift CLM-020: I sat on my headphones on 20 November and the headband snapped. Photo and receipt attached. Review under HHC-01 v1.",
+    "attach": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ],
+    "missing_assets": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ],
+    "notes": [
+      "A replacement bought after the accident is a common innocent explanation; the adjuster asks for the original receipt."
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "SOURCE_CONFLICT"
+      ],
+      "payout_eur": null,
+      "approval": null
+    },
+    "after_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "SOURCE_CONFLICT"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}

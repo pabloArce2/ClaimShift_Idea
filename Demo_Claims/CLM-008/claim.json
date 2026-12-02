@@ -1,0 +1,68 @@
+{
+  "claim": {
+    "claim_id": "CLM-008",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-008",
+    "incident": {
+      "what": "Phone charger sparked; desk scorched; customer burned two fingers",
+      "when": "last night",
+      "date": "2026-12-01"
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "MISSING",
+      "receipt": "MISSING"
+    },
+    "visual_check_performed": true,
+    "receipt": null,
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.97
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.05
+      },
+      "claim_type": {
+        "choice": "fire_or_smoke",
+        "p": 0.78
+      }
+    }
+  },
+  "demo": {
+    "title": "Charger sparked, desk scorched, fingers burned",
+    "tests": "Stop rules SAFETY_OR_INJURY and OUT_OF_MANDATE at G1, with the emergency-number notice",
+    "group": "handoff",
+    "slack_message": "@ClaimShift CLM-008: My phone charger sparked last night and scorched my desk, and I burned two fingers pulling the plug out. The desk top is ruined. Review under HHC-01 v1.",
+    "attach": [],
+    "missing_assets": [],
+    "notes": [
+      "ClaimShift stops before any inspection (G1) and also sends the on-call adjuster a private message.",
+      "The customer notice adds: call your local emergency number (112 in the EU) if anyone is hurt or in danger."
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "HUMAN_HANDOFF",
+      "reasons": [
+        "SAFETY_OR_INJURY",
+        "OUT_OF_MANDATE"
+      ],
+      "payout_eur": null,
+      "approval": null
+    },
+    "after_L01": {
+      "route": "HUMAN_HANDOFF",
+      "reasons": [
+        "SAFETY_OR_INJURY",
+        "OUT_OF_MANDATE"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}

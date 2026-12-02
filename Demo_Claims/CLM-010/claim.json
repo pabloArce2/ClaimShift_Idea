@@ -1,0 +1,104 @@
+{
+  "claim": {
+    "claim_id": "CLM-010",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-010",
+    "incident": {
+      "what": "Mug slipped out of the customer's hand and broke",
+      "when": "yesterday",
+      "date": "2026-12-01"
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "PRESENT",
+      "receipt": "PRESENT"
+    },
+    "visual_check_performed": true,
+    "receipt": {
+      "receipt_id": "DEMO-RCPT-010",
+      "merchant": "Nord Home Demo (fictional)",
+      "item": "Stoneware mug",
+      "purchase_date": "2026-06-11",
+      "total_eur": 15.0
+    },
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "photo_quality": {
+        "score": 5,
+        "p": 0.93
+      },
+      "receipt_readable": {
+        "p_yes": 0.98
+      },
+      "visible_damage": {
+        "p_yes": 0.96
+      },
+      "damage_type": {
+        "choice": "break_or_crack",
+        "p": 0.92
+      },
+      "item_matches_receipt": {
+        "p_yes": 0.93
+      },
+      "item_matches_description": {
+        "p_yes": 0.94
+      },
+      "water_source": {
+        "choice": "not_water",
+        "p": 0.97
+      },
+      "onset": {
+        "choice": "sudden_single_event",
+        "p": 0.9
+      }
+    }
+  },
+  "demo": {
+    "title": "€15 mug, below the deductible",
+    "tests": "Formula gives €0, so ADJUSTER_REVIEW: a no-payment outcome is an adjuster's decision",
+    "group": "edge",
+    "slack_message": "@ClaimShift CLM-010: My favourite mug slipped out of my hand yesterday and broke. Photo and receipt attached. Review under HHC-01 v1.",
+    "attach": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ],
+    "missing_assets": [
+      "damage-photo.png"
+    ],
+    "notes": [
+      "max(0, min(€15, €200) − €20) = €0. ClaimShift never tells a customer 'no payment'; an adjuster explains it."
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "ZERO_PAYOUT"
+      ],
+      "payout_eur": null,
+      "approval": null
+    },
+    "after_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "ZERO_PAYOUT"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}
