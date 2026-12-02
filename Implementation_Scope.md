@@ -1,175 +1,85 @@
-# ClaimShift — implementation menu and project scope
+# ClaimShift: implementation scope
 
-This is a menu of things the group **could implement**, with a recommended end-to-end class demo. Use fictional claims and a fictional policy until a real insurer provides data, authority, and integrations.
+What is built in this repository, what still needs the team before the hand-in, and what would come next. Everything uses fictional claims, a fictional policy and simulated payments.
 
-## Recommended end-to-end demo
-
-Build one narrow workflow that visibly completes the loop:
-
-1. A customer submits a short description, damage photo, and invoice for a household item.
-2. `@ClaimShift` opens a shared claim record and identifies missing evidence.
-3. A VLM and a typed decision model answer small questions about the submitted material.
-4. A rule-based policy check proposes `REQUEST_EVIDENCE`, `PROPOSE_PAYMENT`, or `ADJUSTER_REVIEW`.
-5. An adjuster sees the evidence and reason in `#claims-desk`, then approves or corrects the proposal.
-6. The claim records a simulated final payment or an unresolved status.
-7. A nightly review converts one confirmed correction into a proposed skill update.
-8. A fourth claim demonstrates how the approved lesson changes the next recommendation.
-
-This single sequence covers the assignment's agent team, System One and VLM combination, human and token capital, shared record, memory, Fleet channel, schedule, and Slack teammate.
+**Legend:** [x] built and tested in the repo · [ ] still to do · *(Fleet)* configured in LangSmith Fleet, verify in a live run
 
 ## 1. Customer intake and communication
 
-**Core**
-
-- [ ] Claim form or Slack intake with claimant ID, item, incident description, date, claimed amount, and policy ID.
-- [ ] Upload damage photos and an invoice or receipt.
-- [ ] Confirm receipt and show the claim's current status.
-- [ ] Ask for a missing photo, invoice, or description in one clear message.
-
-**Expansion**
-
-- [ ] Guided photo instructions and examples of useful evidence.
-- [ ] Short video upload.
-- [ ] Customer status page and automatic updates.
-- [ ] Plain-language decision explanation and a way to request review.
-- [ ] Multilingual customer messages.
+- [x] Slack intake (mention or DM) with claim ID, item, incident, stated amount and policy version (`claim-intake`)
+- [x] Evidence matrix: `PRESENT` / `MISSING` / `UNREADABLE` / `NOT_CHECKED`; customer text is never treated as a receipt
+- [x] One clear evidence request listing exactly what is missing (`REQUEST_EVIDENCE`, CLM-001, CLM-009, CLM-016)
+- [x] Customer messages limited to acknowledgements, evidence requests and handoff notices; never an outcome
+- [ ] *(Fleet)* Live run of the intake in `#claims-desk`
+- Next: customer status page, multilingual messages, guided photo instructions
 
 ## 2. Evidence inspection
 
-**Core**
+- [x] Perception layer: VLM returns structured observations (item label, damage boxes); never a verdict
+- [x] Receipt extraction fields (ID, merchant, date, line items, total)
+- [x] 8 typed System One checks with state, type, instructions and criteria (`system_one_checks.json`)
+- [x] Unsure answers handled by criteria (clearer photo, adjuster review, or treat as unknown)
+- [x] `VISUAL_CHECK_NOT_PERFORMED` instead of guessing when a photo cannot be opened (CLM-022)
+- [x] Reused-receipt detection through the claim record (CLM-011)
+- [ ] Photos for the water-damage and appliance claims ([PHOTOS_NEEDED.md](Demo_Claims/PHOTOS_NEEDED.md))
+- Next: duplicate-image detection, multiple photos per claim, video
 
-- [ ] Check whether each image is readable and shows the claimed item.
-- [ ] Extract the invoice's item name, date, and price into structured fields.
-- [ ] Ask narrow questions such as `visible_damage?`, `item_matches_invoice?`, and `needs_human_review?`.
-- [ ] Preserve the source photo or invoice behind every extracted fact.
+## 3. Policy, money and authority
 
-**Expansion**
+- [x] HHC-01 v1: coverage, exclusions, €200 limit, €20 deductible ([DEMO_POLICY.md](Fleet_Agent/DEMO_POLICY.md))
+- [x] Deterministic payout formula and routing priority (`engine/hhc01.py`, mirrored in the skills)
+- [x] Authority tiers: adjuster up to €150 payout, senior adjuster above (CLM-006)
+- [x] €0 result goes to an adjuster (CLM-010)
+- [x] Unsupported policy versions go to review (CLM-018)
+- Next: more claim types with people in the loop, repair-vs-replace, multiple policy versions
 
-- [ ] Detect duplicate or reused images within the insurer's own claims.
-- [ ] Compare several photos of the same item.
-- [ ] Compare a submitted image with an earlier verified image, when available.
-- [ ] Flag conflicts between the customer description, images, and invoice.
-- [ ] Use video for motion or sequence evidence where it is genuinely useful.
+## 4. Hard stops: contact a person, do not solve
 
-Image evidence can support a question; it cannot, by itself, prove when damage happened or that a customer committed fraud. Uncertain cases go to an adjuster.
+- [x] `HUMAN_HANDOFF` for claims above €500 (stated amount at G1 or receipt total at G2), safety or injury, customer requests or complaints, and out-of-mandate claim types (`escalation-gate`)
+- [x] Page `@claims-oncall`, private message for high-value and safety stops, emergency-number notice for safety
+- [x] `TAKEOVER` / `RETURN_TO_AGENT` commands; 4-hour watchdog re-pages and alerts the ops lead (`desk-digest`)
+- [x] Demo claims CLM-005, CLM-008, CLM-013, CLM-015, CLM-019
+- [ ] *(Fleet)* Confirm the exact name of Slack's *Write Private Message* tool in the Connections drawer
 
-## 3. Policy and claim decision
+## 5. Specialised agents and human roles
 
-**Core**
+- [x] Seven skills: claim-intake, escalation-gate, evidence-inspector, hhc01-claim-review, independent-checker, claims-curator, desk-digest
+- [x] Human roles with explicit permissions: adjuster, senior adjuster, on-call adjuster, claims ops lead (`AGENTS.md` → The team)
+- [x] Independent checker as code (`engine/checker.py`) and as a skill
+- Next: workload assignment across adjusters, quality sampling of settled claims
 
-- [ ] One versioned fictional policy with coverage, exclusions, deductible, and payment limit.
-- [ ] A deterministic calculation of the proposed payment from the approved policy fields.
-- [ ] Routing to `REQUEST_EVIDENCE`, `PROPOSE_PAYMENT`, or `ADJUSTER_REVIEW`.
-- [ ] A short reason showing which evidence and policy rule supported the proposal.
-- [ ] An approval threshold for claims above the insurer's chosen limit.
+## 6. Shared claim record (system of record)
 
-**Expansion**
+- [x] Append-only, dated entries; proposal kept next to the adjuster's decision
+- [x] `claim_record_get` / `append` / `search` / `finalize` in the MCP server, with seed data
+- [x] `claim_record_finalize` refuses agent decisions and is designed to run on Ask
+- [x] Fallback when the MCP server is not connected: `RECORD:` blocks in the claim thread
+- [ ] *(Fleet)* Optional: expose the MCP server over HTTPS and add it as a custom MCP connection
+- Next: permission-controlled views, exportable claim packet, links to core claims systems
 
-- [ ] More claim types, such as theft, accidental breakage, and water damage.
-- [ ] Multiple policy versions and policyholders.
-- [ ] Repair-versus-replacement options.
-- [ ] Specialist investigation queue for unusual patterns.
-- [ ] Reopened claims and appeals.
-- [ ] Real payment preparation after an insurer approves the integration and authority.
+## 7. Fleet, Slack, schedules and tools
 
-Treat an unusual pattern as a **review signal**, never an automated accusation. Payment, denial, and investigation authority must be explicit in the insurer's workflow.
+- [x] Channel, schedules, tools and approval modes specified in `config.json` and `tools.json`
+- [ ] *(Fleet)* `@ClaimShift` in `#claims-desk`; three schedules in UTC; Slack tools; memory approval on Ask
+- [ ] *(Fleet)* Connect a System One endpoint (Liquid d1) if available; otherwise the agent labels its own answers `llm_fallback`
 
-## 4. Specialized agents and human roles
+## 8. Memory, learning loop and evaluation
 
-**Core**
+- [x] Corrections flagged as `lesson_candidate`; nightly curator drafts; `APPROVE_LESSON` plus Fleet memory approval
+- [x] Scheduled runs never edit memory (so they never hang waiting for approval)
+- [x] HHC-01-L01 with trigger, scope (`does_not_apply_to`) and regression set; the base rules do not contain it (tested)
+- [x] Before/after replay: CLM-003, CLM-004 and CLM-014 change; CLM-002 and CLM-012 do not
+- [x] Desk health metrics in the digest: override rate, evidence-request rate, formula errors, first response
+- Next: compare prompts and models on the same replay set; fairness monitoring by claim type
 
-- [x] **Intake agent:** `Fleet_Agent/skills/claim-intake/SKILL.md`
-- [x] **Evidence agent:** `Fleet_Agent/skills/evidence-inspector/SKILL.md`
-- [x] **Policy agent:** `Fleet_Agent/skills/hhc01-claim-review/SKILL.md`
-- [x] **Independent checker:** `Fleet_Agent/skills/independent-checker/SKILL.md`
-- [ ] **Human adjuster:** approves, changes, or escalates the proposal.
-- [x] **Memory curator:** `Fleet_Agent/skills/claims-curator/SKILL.md` + `Learning_Loop.md`
+## 9. Course submission artifacts
 
-**Expansion**
+- [x] `AGENTS.md`, `config.json`, seven `SKILL.md` files, `tools.json`, zipped as `ClaimShift_Fleet.zip`
+- [x] Readings mapped to design choices ([Readings_Map.md](Readings_Map.md))
+- [ ] Pitch deck PDF (content: [Pitch/Pitch_Deck_Outline.md](Pitch/Pitch_Deck_Outline.md))
+- [ ] One-pager PDF per member (angles: [Pitch/One_Pager_Angles.md](Pitch/One_Pager_Angles.md))
+- [ ] Screenshots from one live Fleet run for the deck
 
-- [ ] Workload assignment across adjusters.
-- [ ] Specialist handoff for complex claims.
-- [ ] Quality-review agent sampling settled cases.
-- [ ] Customer support agent for status questions.
+## Demo claims
 
-These can be six agents or six labelled passes in one Fleet agent for the demo. Describe the implementation honestly.
-
-## 5. Shared claim record: system of record
-
-**Core**
-
-- [ ] Stable claim ID and one timeline per claim.
-- [ ] Policy version, submitted evidence, extracted facts, and source links.
-- [ ] Typed model answers and uncertainty values.
-- [ ] Proposed route, policy calculation, reason, and named human owner.
-- [ ] Adjuster approval or correction, final amount, and final status.
-- [ ] Trace ID or a local demo log connecting actions to evidence.
-
-**Expansion**
-
-- [ ] Permission-controlled customer and adjuster views.
-- [ ] Full change history and version comparison.
-- [ ] Exportable claim packet for audit or appeal.
-- [ ] Links to insurer systems, repair partners, and payment systems.
-
-Keep both the agent's initial suggestion and the adjuster's correction. The difference is essential training and evaluation data.
-
-## 6. Fleet, Slack, schedule, and tools
-
-**Core**
-
-- [ ] A Fleet agent named `@ClaimShift` connected to `#claims-desk`.
-- [ ] Slack mention or direct-message trigger for a new case or adjuster question.
-- [ ] Daily scheduled run that summarizes open cases and drafts memory candidates.
-- [ ] Read and write tools for the fictional claim register.
-- [ ] Visual inspection tool and a typed decision tool such as Liquid AI d1, if connected.
-- [ ] Slack reply tool for an internal recommendation and approval request.
-
-**Expansion**
-
-- [ ] Customer email trigger.
-- [ ] Insurer policy database connection.
-- [ ] Invoice OCR and claim-management-system connection.
-- [ ] Payment system connection with explicit approval controls.
-
-Fleet supports [Slack channels](https://docs.langchain.com/langsmith/fleet/channels) and [recurring schedules](https://docs.langchain.com/langsmith/fleet/schedules). The other listed tools describe interfaces to build or connect; a classroom run should label mock outputs clearly.
-
-## 7. Memory and evaluation
-
-**Core**
-
-- [ ] Flag claims where the adjuster changed the agent's recommendation.
-- [ ] Store the correction, reason, source claim, and final result.
-- [ ] Nightly curator drafts a reusable lesson or skill change.
-- [ ] Human reviews the lesson before it becomes active.
-- [ ] Replay fixed test cases to see whether the change helps.
-- [ ] Track time to decision, missing-evidence requests, adjuster overrides, payout calculation errors, reopened claims, and appeals.
-
-**Expansion**
-
-- [ ] Compare different prompts, tools, or decision thresholds on the same test set.
-- [ ] Monitor whether certain customers or claim types receive consistently worse outcomes.
-- [ ] Separate short-lived case facts from long-lived policy guidance and approved lessons.
-- [ ] Retire memories that become outdated when the insurer changes its policy.
-
-The learning-loop design follows the idea of retaining useful corrections across sessions described in [Anthropic's agent-memory research](https://www.anthropic.com/research/components-of-agent-memory).
-
-## 8. Course submission artifacts
-
-- [x] `AGENTS.md`: mission, roles, approval limits, escalation, and shared-record rules.
-- [x] `config.json`: model and workflow configuration, channels, schedules, and statuses as a design specification.
-- [x] `SKILL.md`: five skills under `Fleet_Agent/skills/` (stub `SKILL.md` points to canonical paths).
-- [x] `tools.json`: proposed tool schemas and permissions.
-- [ ] Pitch deck PDF: problem, solution, value, beachhead market/TAM method, system of record, and moat.
-- [ ] Individual one-page PDF per member: one design choice tied to the week 10–13 readings.
-
-**Suggested one-pager angle:** Explain why an adjuster's correction becomes a reviewed memory and how the team checks whether it actually improves future payouts. The final amount paid is an outcome signal; reopening and appeals help reveal whether that outcome held up.
-
-## Four sample claims for the demo
-
-| Case | Situation | Expected route |
-| --- | --- | --- |
-| A | Broken lamp, clear photo, matching receipt, sample policy covers it. | Propose payment within the demo limit. |
-| B | Damaged rug, photo present, no purchase evidence. | Request evidence. |
-| C | Water-stained item with uncertain cause or timing. | Adjuster review. |
-| D | Similar to a previous case corrected by an adjuster. | Use the approved lesson and show the changed recommendation. |
+All 22, with expected routes before and after the lesson: [Demo_Claims/README.md](Demo_Claims/README.md).

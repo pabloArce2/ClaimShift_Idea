@@ -1,54 +1,78 @@
 # ClaimShift
 
-ClaimShift is a course-demo claims desk for small household contents damage. A customer supplies a description, damage photo, and purchase receipt. A LangSmith Fleet agent reviews the evidence under a fictional policy and proposes one of three outcomes: `REQUEST_EVIDENCE`, `PROPOSE_PAYMENT`, or `ADJUSTER_REVIEW`. A human adjuster makes the final decision; all payments are simulated.
+A course-demo claims desk for small household-contents damage, built as a LangSmith Fleet agent that works in Slack. A customer posts a description, a photo and a receipt. `@ClaimShift` checks them against a fictional policy (HHC-01 v1) and either asks for missing evidence, proposes a simulated payment for an adjuster to approve, sends the claim to adjuster review, or, for anything big, unsafe or out of scope, **stops and hands it to a person**. Every outcome is decided by a person; every payment is simulated; every customer, store and receipt is fictional.
 
-## Fleet package (Module 4)
+## How it works
 
-| File | Purpose |
-| --- | --- |
-| [`Fleet_Agent/AGENTS.md`](Fleet_Agent/AGENTS.md) | Coordinator instructions and skill order |
-| [`Fleet_Agent/config.json`](Fleet_Agent/config.json) | Channels, schedule, design spec |
-| [`Fleet_Agent/tools.json`](Fleet_Agent/tools.json) | Slack + optional SoR / d1 tools |
-| [`Fleet_Agent/skills/*/SKILL.md`](Fleet_Agent/skills/) | Five skills (intake → curator) |
-| [`Fleet_Agent/lessons/HHC-01-active.md`](Fleet_Agent/lessons/HHC-01-active.md) | Approved lessons (`HHC-01-L01`) |
-| [`Fleet_Agent/Learning_Loop.md`](Fleet_Agent/Learning_Loop.md) | Correction → approval → CLM-003 / CLM-004 |
+```mermaid
+flowchart LR
+    M["Slack message<br/>@ClaimShift CLM-###"] --> I[claim-intake]
+    I --> G1{escalation-gate G1}
+    G1 -- "stop: >€500 stated, safety,<br/>asks for a person, theft/fire" --> H[HUMAN_HANDOFF<br/>page @claims-oncall]
+    G1 --> E["evidence-inspector<br/>VLM + System One checks"]
+    E --> G2{escalation-gate G2}
+    G2 -- "stop: receipt >€500" --> H
+    G2 --> R["hhc01-claim-review<br/>policy + active lessons"]
+    R --> C{independent-checker}
+    C -- PASS --> O["ADJUSTER_REVIEW / REQUEST_EVIDENCE /<br/>PROPOSE_PAYMENT"]
+    O --> P[Adjuster approves or corrects]
+    P -- CORRECTION --> L["claims-curator (22:00 UTC)<br/>draft lesson → APPROVE_LESSON"]
+    L -. "Active lessons index" .-> R
+    SOR[(Shared claim record)] --- I & E & R & P & L
+```
 
-Install all five skills in LangSmith Fleet and paste `AGENTS.md` into the agent instructions.
+- **Perception → judgement → decision → person.** The VLM describes the photo as structured data, a System One model answers small typed questions (state, type, instructions, criteria), plain rules choose the route, and a person approves.
+- **Hard stops.** Above €500, on a safety risk, when the customer asks for a person, or for theft, fire, flood or liability: ClaimShift pages the on-call adjuster, tells the customer a specialist will contact them, and does no analysis.
+- **Authority tiers.** Payouts up to €150 need an adjuster; above €150, a senior adjuster. A €0 result always goes to an adjuster.
+- **Learning loop.** An adjuster's correction becomes a narrow lesson that two people approve; the same claim then changes route while nearby claims stay the same ([Learning_Loop.md](Fleet_Agent/Learning_Loop.md)).
 
-## Demo claims
+## Repository map
 
-| Case | Folder | Expected route |
-| --- | --- | --- |
-| A (missing docs) | [CLM-001](Demo_Claims/CLM-001/) | `REQUEST_EVIDENCE` |
-| B (lamp) | [CLM-002](Demo_Claims/CLM-002/) | `PROPOSE_PAYMENT` €60 |
-| C (water stain — teaches lesson) | [CLM-003](Demo_Claims/CLM-003/) | Adjuster corrects → `HHC-01-L01` |
-| D (applies lesson) | [CLM-004](Demo_Claims/CLM-004/) | `ADJUSTER_REVIEW` cites L01 |
+| Path | What it is |
+|---|---|
+| [`Fleet_Agent/`](Fleet_Agent/) | **The agentic design (hand-in):** [`AGENTS.md`](Fleet_Agent/AGENTS.md), [`config.json`](Fleet_Agent/config.json), [`tools.json`](Fleet_Agent/tools.json), seven skills in [`skills/`](Fleet_Agent/skills/) (each with its `SKILL.md`), [`lessons/`](Fleet_Agent/lessons/HHC-01-active.md), [`DEMO_POLICY.md`](Fleet_Agent/DEMO_POLICY.md), [`Learning_Loop.md`](Fleet_Agent/Learning_Loop.md) |
+| [`ClaimShift_Fleet.zip`](ClaimShift_Fleet.zip) | `Fleet_Agent/` zipped for submission (rebuild: `python3 scripts/build_fleet_zip.py`) |
+| [`Demo_Claims/`](Demo_Claims/README.md) | 22 fictional test claims: Slack message, files, typed check answers, expected route and reference output |
+| [`engine/`](engine/) | The routing rules as plain Python (standard library only): the executable spec of AGENTS.md |
+| [`tests/`](tests/) | Rule edge cases, all demo claims before and after the lesson, and consistency checks across docs, config, code and zip |
+| [`mcp_server/`](mcp_server/README.md) | Optional MCP server: the shared claim record plus the routing engine as tools for Fleet |
+| [`Pitch/`](Pitch/) | [Deck outline](Pitch/Pitch_Deck_Outline.md) with market sizing, and [one-pager angles](Pitch/One_Pager_Angles.md) |
+| [`Concept.md`](Concept.md) · [`Readings_Map.md`](Readings_Map.md) · [`Implementation_Scope.md`](Implementation_Scope.md) | Pitch narrative · course readings mapped to design choices · what is built and what is left |
 
-## Try CLM-002
+## Run it locally (no installs)
 
-1. Create ClaimShift in Fleet; paste [`Fleet_Agent/AGENTS.md`](Fleet_Agent/AGENTS.md).
-2. Add all skills under [`Fleet_Agent/skills/`](Fleet_Agent/skills/).
-3. Connect `#claims-desk` and `@ClaimShift`.
-4. Attach [`damage-photo.png`](Demo_Claims/CLM-002/damage-photo.png) and [`purchase-receipt.pdf`](Demo_Claims/CLM-002/purchase-receipt.pdf):
+```bash
+python3 -m unittest discover -s tests     # all rules, all 22 claims, docs/zip consistency
+python3 -m engine list                    # every claim, before and after lesson HHC-01-L01
+python3 -m engine show CLM-005            # the Slack message ClaimShift should post
+python3 -m engine replay                  # the learning-loop before/after table
+```
 
-   > @ClaimShift CLM-002: Yesterday I accidentally knocked over my table lamp and it broke. Review the attached evidence under HHC-01 v1.
+After editing a `claim.json`: `python3 -m engine docs`. After editing anything in `Fleet_Agent/`: `python3 scripts/build_fleet_zip.py`. The tests fail if you forget either.
 
-Expected: `PROPOSE_PAYMENT`, **€60** simulated (`max(0, min(80, 200) - 20)`).
+## Set it up in LangSmith Fleet
 
-## Learning loop (C → D)
+1. **Create the agent** `ClaimShift` and paste [`AGENTS.md`](Fleet_Agent/AGENTS.md) as its instructions. Choose a vision-capable model.
+2. **Skills:** add each folder in [`Fleet_Agent/skills/`](Fleet_Agent/skills/) as a skill, including its resource files (`stop_checks.json`, `system_one_checks.json`). Add [`lessons/HHC-01-active.md`](Fleet_Agent/lessons/HHC-01-active.md) to the agent's memory files.
+3. **Channel:** Channels drawer → Slack → `/invite @ClaimShift` in `#claims-desk`. Mentions and DMs start runs; replies go in the thread.
+4. **Schedules (UTC):** 22:00 daily (claims-curator); 07:00 weekdays (desk-digest); 10:00, 13:00 and 16:00 weekdays (watchdog). Use the prompts in [`config.json`](Fleet_Agent/config.json).
+5. **Tools (Connections drawer):** the Slack tools, including *Write Private Message* for paging. Optionally add the ClaimShift MCP server ([setup](mcp_server/README.md)) and set `claim_record_finalize` to **Ask**.
+6. **Memory approval (Knowledge drawer):** keep "Update memory and instructions" on **Ask**. The nightly curator never edits memory, so scheduled runs never hang waiting for approval.
+7. **People:** map `@claims-adjusters`, `@claims-oncall`, `@senior-adjuster` and `@claims-ops-lead` to teammates (Slack user groups or named members).
 
-1. Run CLM-003; adjuster posts correction (see [CLM-003 README](Demo_Claims/CLM-003/README.md)).
-2. Curator drafts `HHC-01-L01`; adjuster replies `APPROVE_LESSON HHC-01-L01` and set lesson `status: APPROVED` in `HHC-01-active.md` (or paste approved block from curator output).
-3. Run CLM-004; agent routes `ADJUSTER_REVIEW` with lesson cited — not payment despite photo + receipt.
+Changes in this repo do not update Fleet automatically; copy them across after editing.
 
-## Other docs
+## Live demo (about 10 minutes)
 
-| File | Purpose |
-| --- | --- |
-| [`Concept.md`](Concept.md) | Pitch narrative |
-| [`Implementation_Scope.md`](Implementation_Scope.md) | Build menu |
-| [`Fleet_Agent/DEMO_POLICY.md`](Fleet_Agent/DEMO_POLICY.md) | Standalone policy copy |
+CLM-002 (payment proposal) → CLM-001 (evidence request) → CLM-005 (€1,299 TV: handoff) → CLM-008 (sparks and a burn: handoff with the emergency notice) → CLM-004 before the lesson → CLM-003, correction, lesson approval → CLM-004 again (now adjuster review) → CLM-012 (still paid). The full script, messages and reference outputs are in [Demo_Claims/README.md](Demo_Claims/README.md). The water-damage claims need photos you add yourself: see [PHOTOS_NEEDED.md](Demo_Claims/PHOTOS_NEEDED.md).
 
-Hand-in bundle: [`ClaimShift_Fleet.zip`](ClaimShift_Fleet.zip) (regenerate after edits with `zip` from `Fleet_Agent/`).
+## Hand-in checklist (Sunday 6 December)
 
-Changes here do not update live Fleet automatically; copy into Fleet after edits.
+- [x] Agentic design: `AGENTS.md`, `config.json`, `SKILL.md` (seven skills), `tools.json`, zipped
+- [x] Learning loop that visibly changes behaviour, with regression cases
+- [x] Hard stops (`HUMAN_HANDOFF`) and authority tiers
+- [x] 22 test claims; fictional receipts for the live ones
+- [ ] Water-stain and appliance photos for CLM-003, CLM-004, CLM-006, CLM-012 ([PHOTOS_NEEDED.md](Demo_Claims/PHOTOS_NEEDED.md))
+- [ ] One live run in Fleet with screenshots (handoff, payment, lesson before and after)
+- [ ] Pitch deck PDF (content ready in [Pitch/Pitch_Deck_Outline.md](Pitch/Pitch_Deck_Outline.md))
+- [ ] One-pager PDF per member ([angles](Pitch/One_Pager_Angles.md))
