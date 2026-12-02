@@ -50,11 +50,19 @@ def _call(fn: Callable[..., dict[str, Any]], *args: Any, **kwargs: Any) -> dict[
 
 
 Outcome = Literal["REQUEST_EVIDENCE", "PROPOSE_PAYMENT", "ADJUSTER_REVIEW"]
-HumanDecision = Literal["APPROVE_PAYMENT", "REQUEST_EVIDENCE", "DECLINE"]
+HumanDecision = Literal["APPROVE_PAYMENT", "REQUEST_EVIDENCE", "DECLINE", "ADJUSTER_REVIEW"]
 Role = Literal["Intake", "Evidence", "Policy", "Checker", "Curator"]
 EvidenceKind = Literal["description", "damage_photo", "receipt", "source_photo", "other"]
 Status = Literal["OPEN", "AWAITING_CUSTOMER", "AWAITING_ADJUSTER", "SETTLED", "SETTLED_AUTO", "DECLINED"]
-Check = Literal["photo_usable", "visible_damage", "item_matches_receipt", "pre_existing_signs", "damage_type"]
+Check = Literal[
+    "photo_usable",
+    "visible_damage",
+    "item_matches_receipt",
+    "pre_existing_signs",
+    "damage_type",
+    "water_staining_visible",
+    "timing_unverified",
+]
 DamageType = Literal["sudden_accident", "liquid_spill", "gradual_wear", "unclear"]
 
 
@@ -67,6 +75,12 @@ class Attachment(BaseModel):
 
 
 class LessonCondition(BaseModel):
+    answers_all: dict[Check, str] | None = Field(
+        None,
+        description="Match when every listed System One question has this answer, e.g. "
+        '{"water_staining_visible": "yes", "timing_unverified": "yes"}. A question listed here is asked '
+        "on every claim once the lesson is active.",
+    )
     damage_type_in: list[DamageType] | None = Field(
         None, description="Match when System One's damage_type answer is one of these."
     )
@@ -127,7 +141,8 @@ def add_evidence(
 
 @mcp.tool(
     description="Ask the System One model typed questions about a claim's evidence. Each answer has a probability and a band "
-    "(act / review / human). Leave questions empty to ask every required check the evidence allows."
+    "(act / review / human). Leave questions empty to ask every check the desk needs (required checks plus questions "
+    "active lessons depend on) that the evidence allows."
 )
 def ask_system_one(claim_id: str, questions: list[Check] | None = None) -> dict[str, Any]:
     return _call(desk.ask_system_one, claim_id, list(questions) if questions else None)
@@ -163,7 +178,8 @@ def record_agent_decision(claim_id: str, outcome: Outcome, role: Role, summary: 
 
 
 @mcp.tool(
-    description="Record a named human's decision exactly as they gave it in Slack. If it differs from the desk's proposal, "
+    description="Record a named human's decision exactly as they gave it in Slack: APPROVE_PAYMENT, REQUEST_EVIDENCE, DECLINE, "
+    "or ADJUSTER_REVIEW (the adjuster takes the claim for manual review). If it differs from the desk's proposal, "
     "a correction is stored as a candidate lesson. Use lesson_hint for what the desk should do next time."
 )
 def record_adjuster_decision(
@@ -186,8 +202,10 @@ def list_corrections(unused_only: bool = True) -> dict[str, Any]:
 
 
 @mcp.tool(
-    description="Draft a lesson from one or more corrections. A lesson can only make the desk ask for evidence or escalate, "
-    "never pay or decline. The result includes a backtest over every claim already handled. Inactive until a human approves."
+    description="Draft a lesson (id like HHC-01-L01) from one or more corrections. A lesson can only make the desk ask for "
+    "evidence or send the claim to an adjuster, never pay or decline. then_instruction is what to ask the customer for "
+    "(REQUEST_EVIDENCE) or what to tell the adjuster (ADJUSTER_REVIEW). The result includes a backtest over every claim "
+    "already handled. Inactive until a human approves."
 )
 def propose_lesson(
     title: str,
@@ -195,7 +213,7 @@ def propose_lesson(
     source_correction_ids: list[str],
     when: LessonCondition,
     then_route: Literal["REQUEST_EVIDENCE", "ADJUSTER_REVIEW"],
-    then_request: str | None = None,
+    then_instruction: str | None = None,
 ) -> dict[str, Any]:
     return _call(
         desk.propose_lesson,
@@ -204,7 +222,7 @@ def propose_lesson(
         source_correction_ids,
         when.model_dump(exclude_none=True),
         then_route,
-        then_request,
+        then_instruction,
     )
 
 

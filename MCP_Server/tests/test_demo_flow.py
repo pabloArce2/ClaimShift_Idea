@@ -1,10 +1,18 @@
-"""End-to-end test of the four demo claims and the learning loop, run on the desk logic."""
+"""End-to-end test of the four demo claims and the learning loop, run on the desk logic.
+
+Story (matches Demo_Claims/ and Fleet_Agent/Learning_Loop.md):
+  CLM-001 floor lamp, no photo, no receipt      -> REQUEST_EVIDENCE
+  CLM-002 table lamp, photo + receipt EUR 80     -> PROPOSE_PAYMENT EUR 60, settles on its own
+  CLM-003 cushion, leak stain, unclear timing    -> desk proposes payment, adjuster corrects to ADJUSTER_REVIEW
+  curator: HHC-01-L01 "water stain + unclear timing -> adjuster", backtest, human approval
+  CLM-004 cushion, radiator drip for weeks       -> ADJUSTER_REVIEW citing HHC-01-L01
+"""
 
 from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from claimshift.desk import Desk
+from claimshift.desk import Desk, DeskError
 
 
 class Clock:
@@ -28,20 +36,23 @@ def desk(clock: Clock) -> Desk:
     return Desk(state_path=None, clock=clock)
 
 
-SPILL_LESSON = dict(
-    title="Ask for the spill source before escalating spill claims",
-    rationale="Adjusters keep sending uncertain spill cases back to request a source photo and a stain close-up.",
-    when={
-        "damage_type_in": ["liquid_spill"],
-        "uncertain_checks_any": ["pre_existing_signs", "damage_type"],
-        "evidence_missing_all": ["source_photo"],
-    },
-    then_route="REQUEST_EVIDENCE",
-    then_request="source_photo: a photo of what spilled and a close-up of the edge of the stain",
+WATER_LESSON = dict(
+    title="Water stain does not prove sudden accidental cover",
+    rationale="Adjusters keep overruling payments for water stains where the customer cannot say when the damage started.",
+    when={"answers_all": {"water_staining_visible": "yes", "timing_unverified": "yes"}},
+    then_route="ADJUSTER_REVIEW",
+    then_instruction="Visible water staining does not establish sudden accidental damage under HHC-01 v1. "
+    "Photo and receipt do not override this.",
 )
 
 
-def test_case_a_lamp_settles_on_its_own(desk: Desk) -> None:
+def error_of(call, *args, **kwargs) -> str:
+    with pytest.raises(DeskError) as info:
+        call(*args, **kwargs)
+    return info.value.code
+
+
+def test_case_b_lamp_settles_on_its_own(desk: Desk) -> None:
     desk.ask_system_one("CLM-002")
     routed = desk.route_claim("CLM-002")
     assert routed["outcome"] == "PROPOSE_PAYMENT"
@@ -52,94 +63,97 @@ def test_case_a_lamp_settles_on_its_own(desk: Desk) -> None:
     assert desk.get_claim("CLM-002")["claim"]["payout_eur"] == 60
 
 
-def test_case_b_rug_requests_receipt_then_goes_to_adjuster(desk: Desk) -> None:
-    checks = desk.ask_system_one("CLM-001")
-    assert "item_matches_receipt" not in {c["question"] for c in checks["checks"]}
+def test_case_a_missing_photo_and_receipt(desk: Desk) -> None:
+    asked = desk.ask_system_one("CLM-001")
+    assert asked["checks"] == []  # nothing can be asked without a photo
     routed = desk.route_claim("CLM-001")
     assert routed["outcome"] == "REQUEST_EVIDENCE"
-    assert any(r.startswith("receipt") for r in routed["evidence_requested"])
-    desk.record_agent_decision("CLM-001", "REQUEST_EVIDENCE", "Intake", "Receipt missing.")
-    desk.add_evidence("CLM-001", "receipt", "slack://receipt.pdf", receipt_item="Jute rug", receipt_price_eur=150)
+    requested = " ".join(routed["evidence_requested"])
+    assert "damage_photo" in requested and "receipt" in requested
+    desk.record_agent_decision("CLM-001", "REQUEST_EVIDENCE", "Intake", "Photo and receipt missing.")
+    assert desk.get_claim("CLM-001")["claim"]["status"] == "AWAITING_CUSTOMER"
+    # Customer sends both; the desk can now decide.
+    desk.add_evidence("CLM-001", "damage_photo", "slack://lamp.jpg")
+    desk.add_evidence("CLM-001", "receipt", "slack://r.pdf", receipt_item="Floor lamp", receipt_price_eur=95)
     desk.ask_system_one("CLM-001")
     routed = desk.route_claim("CLM-001")
-    assert routed["outcome"] == "PROPOSE_PAYMENT"
-    assert routed["approval"] == "ADJUSTER"  # EUR 130 is above the EUR 100 auto-settle limit
+    assert routed["outcome"] == "PROPOSE_PAYMENT" and routed["payout"]["payout_eur"] == 75
 
 
 def test_routing_refuses_before_checks(desk: Desk) -> None:
-    routed = desk.route_claim("CLM-003")
-    assert routed["status"] == "CHECKS_PENDING"
-    refused = None
-    try:
-        desk.record_agent_decision("CLM-003", "ADJUSTER_REVIEW", "Evidence", "x")
-    except Exception as err:  # DeskError
-        refused = err.as_dict()
-    assert refused and refused["error"] == "CHECKS_PENDING"
+    assert desk.route_claim("CLM-003")["status"] == "CHECKS_PENDING"
+    assert error_of(desk.record_agent_decision, "CLM-003", "ADJUSTER_REVIEW", "Evidence", "x") == "CHECKS_PENDING"
 
 
-def test_agent_cannot_pay_what_policy_routes_elsewhere(desk: Desk) -> None:
-    desk.ask_system_one("CLM-003")
-    with pytest.raises(Exception) as info:
-        desk.record_agent_decision("CLM-003", "PROPOSE_PAYMENT", "Policy", "Looks fine to me.")
-    assert info.value.as_dict()["error"] == "ROUTE_MISMATCH"
+def test_agent_cannot_pick_another_outcome(desk: Desk) -> None:
+    desk.ask_system_one("CLM-001")
+    assert error_of(desk.record_agent_decision, "CLM-001", "PROPOSE_PAYMENT", "Policy", "x") == "ROUTE_MISMATCH"
 
 
 def test_learning_loop_c_then_d(desk: Desk, clock: Clock) -> None:
-    # Before any lesson, D would go to the adjuster.
+    # Before any lesson the desk would propose paying D too (the mistake the lesson fixes).
     desk.ask_system_one("CLM-004")
-    assert desk.route_claim("CLM-004")["outcome"] == "ADJUSTER_REVIEW"
+    before = desk.route_claim("CLM-004")
+    assert before["outcome"] == "PROPOSE_PAYMENT" and before["approval"] == "ADJUSTER"
+    assert "timing_unverified" not in desk.get_claim("CLM-004")["claim"]["checks"]
 
-    # C: uncertain spill goes to the adjuster, who corrects the desk.
+    # C: the desk proposes payment (EUR 120, above the auto-settle limit, so it waits for a human).
     desk.ask_system_one("CLM-003")
-    assert desk.route_claim("CLM-003")["outcome"] == "ADJUSTER_REVIEW"
-    desk.record_agent_decision("CLM-003", "ADJUSTER_REVIEW", "Evidence", "Cause and timing of the stain uncertain.")
+    routed = desk.route_claim("CLM-003")
+    assert routed["outcome"] == "PROPOSE_PAYMENT" and routed["payout"]["payout_eur"] == 120
+    proposal = desk.record_agent_decision("CLM-003", "PROPOSE_PAYMENT", "Policy", "Stain, photo and receipt present.")
+    assert proposal["status"] == "AWAITING_ADJUSTER"
+
+    # The adjuster corrects it to manual review.
     clock.advance(30)
     decision = desk.record_adjuster_decision(
         "CLM-003",
         "Sara Lind",
-        "REQUEST_EVIDENCE",
-        "Photo of the vase that tipped over and a close-up of the stain edge.",
-        lesson_hint="Ask for the spill source first on spill claims.",
+        "ADJUSTER_REVIEW",
+        "Visible water staining does not prove sudden accidental damage. The photo does not verify timing.",
+        lesson_hint="Water stain plus unclear timing should come to me.",
     )
-    assert decision["correction"]["kind"] == "UNNEEDED_ESCALATION"
-    new_id = decision["correction"]["correction_id"]
-    assert new_id == "COR-003"
+    assert decision["status"] == "AWAITING_ADJUSTER"
+    assert decision["correction"]["kind"] == "PAYMENT_OVERRULED"
+    assert decision["correction"]["correction_id"] == "COR-003"
+    # While the adjuster has it, the agent cannot decide again.
+    assert error_of(desk.record_agent_decision, "CLM-003", "ADJUSTER_REVIEW", "Evidence", "x") == "WAITING_FOR_ADJUSTER"
 
-    # Nightly curator: three corrections of the same kind (two from history, one live).
+    # Curator: three corrections of the same kind (two in history, one live).
     unused = desk.list_corrections()["corrections"]
     assert {c["correction_id"] for c in unused} == {"COR-001", "COR-002", "COR-003"}
-    proposed = desk.propose_lesson(source_correction_ids=["COR-001", "COR-002", "COR-003"], **SPILL_LESSON)
-    lesson = proposed["lesson"]
+    lesson = desk.propose_lesson(source_correction_ids=["COR-001", "COR-002", "COR-003"], **WATER_LESSON)["lesson"]
+    assert lesson["lesson_id"] == "HHC-01-L01"
     assert lesson["status"] == "CANDIDATE"
     backtest = lesson["backtest"]
     assert backtest["verdict"] == "PASS"
+    assert backtest["questions_asked_again"] == ["timing_unverified", "water_staining_visible"]
     assert {c["claim_id"] for c in backtest["changed"]} == {"CLM-103", "CLM-104", "CLM-003"}
+    assert all(c["after"] == "ADJUSTER_REVIEW" for c in backtest["changed"])
 
-    # A candidate lesson has no effect yet, and an adjuster cannot approve it.
-    assert desk.route_claim("CLM-004")["outcome"] == "ADJUSTER_REVIEW"
-    with pytest.raises(Exception) as info:
-        desk.approve_lesson(lesson["lesson_id"], "Sara Lind")
-    assert info.value.as_dict()["error"] == "NOT_ALLOWED"
-    desk.approve_lesson(lesson["lesson_id"], "Jonas Berg")
+    # A candidate has no effect yet, and an adjuster without lesson rights cannot approve it.
+    assert desk.route_claim("CLM-004")["outcome"] == "PROPOSE_PAYMENT"
+    assert error_of(desk.approve_lesson, "HHC-01-L01", "Sara Lind") == "NOT_ALLOWED"
+    desk.approve_lesson("HHC-01-L01", "Jonas Berg")
 
-    # D: the desk now asks for the right evidence itself, then settles without the adjuster.
+    # D: the active lesson adds two questions, then sends the claim to an adjuster itself.
     routed = desk.route_claim("CLM-004")
-    assert routed["outcome"] == "REQUEST_EVIDENCE"
-    assert routed["lesson_applied"] == lesson["lesson_id"]
-    desk.record_agent_decision("CLM-004", "REQUEST_EVIDENCE", "Intake", "Applied LES-001.")
-    desk.add_evidence("CLM-004", "source_photo", "slack://jug.jpg")
-    desk.ask_system_one("CLM-004")
+    assert routed["status"] == "CHECKS_PENDING"
+    assert set(routed["pending_checks"]) == {"water_staining_visible", "timing_unverified"}
+    asked = desk.ask_system_one("CLM-004")
+    assert {c["question"] for c in asked["checks"]} == {"water_staining_visible", "timing_unverified"}
     routed = desk.route_claim("CLM-004")
-    assert routed["outcome"] == "PROPOSE_PAYMENT" and routed["approval"] == "AUTO"
-    settled = desk.record_agent_decision("CLM-004", "PROPOSE_PAYMENT", "Policy", "Fresh juice spill, receipt EUR 120.")
-    assert settled["status"] == "SETTLED_AUTO"
-    assert desk.get_claim("CLM-004")["claim"]["payout_eur"] == 100
+    assert routed["outcome"] == "ADJUSTER_REVIEW"
+    assert routed["lesson_applied"] == "HHC-01-L01"
+    assert any("CLM-003" in r for r in routed["reasons"])
+    recorded = desk.record_agent_decision("CLM-004", "ADJUSTER_REVIEW", "Policy", "Applied HHC-01-L01.")
+    assert recorded["status"] == "AWAITING_ADJUSTER"
 
-    # C after its source photo: EUR 160 still needs the adjuster.
-    desk.add_evidence("CLM-003", "source_photo", "slack://vase.jpg")
-    desk.ask_system_one("CLM-003")
-    routed = desk.route_claim("CLM-003")
-    assert routed["outcome"] == "PROPOSE_PAYMENT" and routed["approval"] == "ADJUSTER"
+    # Regression: the lamp still pays EUR 60 with the lesson active.
+    desk.ask_system_one("CLM-002")
+    routed = desk.route_claim("CLM-002")
+    assert routed["outcome"] == "PROPOSE_PAYMENT" and routed["payout"]["payout_eur"] == 60
+    assert routed["lesson_applied"] is None
 
     metrics = desk.desk_metrics()
     assert metrics["lessons_active"] == 1
@@ -147,12 +161,15 @@ def test_learning_loop_c_then_d(desk: Desk, clock: Clock) -> None:
 
 
 def test_lessons_cannot_pay(desk: Desk) -> None:
-    with pytest.raises(Exception) as info:
-        desk.propose_lesson(
-            source_correction_ids=["COR-001"],
-            **{**SPILL_LESSON, "then_route": "PROPOSE_PAYMENT"},
-        )
-    assert info.value.as_dict()["error"] == "ROUTE_NOT_ALLOWED"
+    code = error_of(
+        desk.propose_lesson, source_correction_ids=["COR-001"], **{**WATER_LESSON, "then_route": "PROPOSE_PAYMENT"}
+    )
+    assert code == "ROUTE_NOT_ALLOWED"
+
+
+def test_lesson_conditions_are_validated(desk: Desk) -> None:
+    bad = {**WATER_LESSON, "when": {"answers_all": {"timing_unverified": "maybe"}}}
+    assert error_of(desk.propose_lesson, source_correction_ids=["COR-001"], **bad) == "BAD_CONDITION"
 
 
 def test_new_claim_without_model_output_goes_to_adjuster(desk: Desk) -> None:
@@ -176,9 +193,9 @@ def test_new_claim_without_model_output_goes_to_adjuster(desk: Desk) -> None:
 
 def test_metrics_from_history(desk: Desk) -> None:
     metrics = desk.desk_metrics()
-    assert metrics["settled"] == 4
+    assert metrics["settled"] == 3
     assert metrics["settled_without_adjuster"] == 2
-    assert metrics["simulated_paid_eur"] == 25 + 180 + 110 + 40
+    assert metrics["simulated_paid_eur"] == 25 + 180 + 40
     assert metrics["corrections"] == 2
 
 

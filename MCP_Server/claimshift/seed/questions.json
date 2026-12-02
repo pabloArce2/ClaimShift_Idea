@@ -2,7 +2,9 @@
   {
     "id": "photo_usable",
     "type": "yes_no",
-    "state": ["damage_photo"],
+    "state": [
+      "damage_photo"
+    ],
     "instructions": "Look only at the damage photo. Ignore what the customer says.",
     "question": "Is the photo sharp and well lit, and does it show the whole damaged item?",
     "criteria": {
@@ -13,7 +15,10 @@
   {
     "id": "visible_damage",
     "type": "yes_no",
-    "state": ["damage_photo", "description"],
+    "state": [
+      "damage_photo",
+      "description"
+    ],
     "instructions": "Compare the photo with the damage the customer describes.",
     "question": "Does the photo show damage of the kind the customer describes?",
     "criteria": {
@@ -24,7 +29,10 @@
   {
     "id": "item_matches_receipt",
     "type": "yes_no",
-    "state": ["damage_photo", "receipt"],
+    "state": [
+      "damage_photo",
+      "receipt"
+    ],
     "instructions": "Compare the pictured item with the item line on the receipt.",
     "question": "Is the item in the photo the item on the receipt?",
     "criteria": {
@@ -35,7 +43,11 @@
   {
     "id": "pre_existing_signs",
     "type": "yes_no",
-    "state": ["damage_photo", "description", "source_photo"],
+    "state": [
+      "damage_photo",
+      "description",
+      "source_photo"
+    ],
     "instructions": "Look for signs that the damage is older than the reported incident date. The source photo is used when it exists.",
     "question": "Does the evidence show signs that the damage is older than the reported incident?",
     "criteria": {
@@ -46,7 +58,11 @@
   {
     "id": "damage_type",
     "type": "choice",
-    "state": ["damage_photo", "description", "source_photo"],
+    "state": [
+      "damage_photo",
+      "description",
+      "source_photo"
+    ],
     "instructions": "Pick the option that best describes how the damage happened, based on what is visible.",
     "question": "What kind of damage is this?",
     "criteria": {
@@ -57,9 +73,37 @@
     }
   },
   {
+    "id": "water_staining_visible",
+    "type": "yes_no",
+    "state": [
+      "damage_photo"
+    ],
+    "instructions": "Look only at the damage photo.",
+    "question": "Does the photo show water staining (a ring, tide mark or soak pattern)?",
+    "criteria": {
+      "yes": "A water ring, tide mark, discoloured soak area or similar pattern is visible.",
+      "no": "No water staining is visible."
+    }
+  },
+  {
+    "id": "timing_unverified",
+    "type": "yes_no",
+    "state": [
+      "description"
+    ],
+    "instructions": "Read only the customer's description. Do not look at the photo.",
+    "question": "Does the description leave unclear when the damage started or that it happened in one sudden event?",
+    "criteria": {
+      "yes": "Mentions a leak, drip or seepage, a period such as 'weeks' or 'months', or says they are not sure when it started.",
+      "no": "Names one sudden event and when it happened."
+    }
+  },
+  {
     "id": "damage_region",
     "type": "box",
-    "state": ["damage_photo"],
+    "state": [
+      "damage_photo"
+    ],
     "instructions": "Mark where the damage is in the photo. Coordinates are fractions of the image width and height.",
     "question": "Where is the damage?",
     "criteria": {

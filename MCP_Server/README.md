@@ -2,7 +2,9 @@
 
 The tools `@ClaimShift` uses in `#claims-desk`. It is the desk's **shared claim record** (system of record for agents and humans), a **System One model** that answers typed questions about the evidence, **code that applies the policy**, and the **learning loop** that turns adjuster corrections into approved lessons.
 
-Everything is fictional: the insurer, the customers, policy HHC-01 v1 and every payment.
+Live at **`https://claimshift-mcp.onrender.com/mcp`** (health check: `/health`).
+
+Everything is fictional: the insurer, the customers, policy HHC-01 v1 and every payment. The demo cases match [`Demo_Claims/`](../Demo_Claims) and [`Fleet_Agent/Learning_Loop.md`](../Fleet_Agent/Learning_Loop.md).
 
 ## What is simulated
 
@@ -23,65 +25,97 @@ list_corrections ─▶ propose_lesson (with backtest) ─▶ human approves (ap
 
 **Bands** (from the policy): probability ≥ 0.90 is `act`, ≥ 0.70 is `review` (the agent must look at the evidence itself), below that is `human`.
 
-**Routing order** in `route_claim`: checks still pending → confident conflicts or exclusion signals go to `ADJUSTER_REVIEW` → missing or unusable evidence gives `REQUEST_EVIDENCE` → approved lessons → anything in the `human` band goes to `ADJUSTER_REVIEW` → otherwise `PROPOSE_PAYMENT`. A payment settles on its own only if every check is in the `act` band and the payout is at most **EUR 100**. Above that, a named human approves it.
+**Routing order** in `route_claim`: checks still pending → confident conflicts or exclusion signals go to `ADJUSTER_REVIEW` → missing or unusable evidence gives `REQUEST_EVIDENCE` → active lessons → anything in the `human` band goes to `ADJUSTER_REVIEW` → otherwise `PROPOSE_PAYMENT`. A payment settles on its own only if every check is in the `act` band and the payout is at most **EUR 100**. Above that, a named human approves it.
 
 **Guardrails in code, not only in the prompt:**
 - `record_agent_decision` refuses an outcome that differs from `route_claim` (`ROUTE_MISMATCH`). The agent may always escalate to `ADJUSTER_REVIEW`, never the other way.
-- Only a known human (in `policy.json`) can approve, decline or approve lessons (`UNKNOWN_HUMAN`, `NOT_ALLOWED`).
-- A lesson can only ask for evidence or escalate. It can never pay or decline (`ROUTE_NOT_ALLOWED`).
+- Only a known human (in `policy.json`) can approve, decline, take a claim for review or approve lessons (`UNKNOWN_HUMAN`, `NOT_ALLOWED`).
+- A lesson can only ask for evidence or send the claim to an adjuster. It can never pay or decline (`ROUTE_NOT_ALLOWED`).
 - A lesson needs a passing backtest to be approved, unless the approver gives an `override_reason`.
 - New evidence clears earlier model answers, so stale answers are never reused.
+
+## System One questions
+
+| Question | Type | Asked |
+|---|---|---|
+| `photo_usable`, `visible_damage`, `item_matches_receipt`, `pre_existing_signs` | yes/no | always (when the evidence exists) |
+| `damage_type` | choice: `sudden_accident`, `liquid_spill`, `gradual_wear`, `unclear` | always |
+| `water_staining_visible`, `timing_unverified` | yes/no | only once an active lesson depends on them |
+| `damage_region` | boxes (`locate_damage`) | optional, to show where the damage is |
+
+Each question is defined in [`questions.json`](claimshift/seed/questions.json) with its **state** (which evidence it reads), **type**, **instructions** and **criteria**. A lesson that uses a new question makes the desk start asking it: the desk literally learns to ask something it did not ask before.
 
 ## The demo cases
 
 | Claim | Case | What happens |
 |---|---|---|
-| CLM-002 | A: lamp, clear photo, receipt EUR 80 | All checks `act` → `PROPOSE_PAYMENT` EUR 60 → settles on its own |
-| CLM-001 | B: rug burned by a candle, no receipt | `REQUEST_EVIDENCE` (receipt). After the receipt: EUR 130 → adjuster approves |
-| CLM-003 | C: armchair, water stain, cause unclear | `pre_existing_signs` and `damage_type` in the `human` band → `ADJUSTER_REVIEW`. Sara Lind answers "ask for the spill source first" → correction COR-003 |
-| CLM-004 | D: dining chair, juice spill | Before the lesson: `ADJUSTER_REVIEW`. After LES-001 is approved: `REQUEST_EVIDENCE` (source photo). With the source photo: EUR 100 → settles on its own |
+| CLM-001 | A: floor lamp, no photo, no receipt | `REQUEST_EVIDENCE` (photo and receipt) |
+| CLM-002 | B: table lamp, clear photo, receipt EUR 80 | All checks `act` → `PROPOSE_PAYMENT` EUR 60 → settles on its own |
+| CLM-003 | C: cushion, stain from an upstairs leak, "not sure when it started" | System One is confident it is a spill → `PROPOSE_PAYMENT` EUR 120 (waits for an adjuster). Sara Lind corrects it to `ADJUSTER_REVIEW` → correction COR-003 |
+| CLM-004 | D: cushion, radiator drip "for a few weeks" | Before the lesson: same mistake (`PROPOSE_PAYMENT`). With HHC-01-L01 active: the desk asks `water_staining_visible` and `timing_unverified`, then routes `ADJUSTER_REVIEW` citing HHC-01-L01 and CLM-003 |
 
-Closed claims CLM-101 to CLM-106 are history. They feed `desk_metrics` and the backtests, and two of them (CLM-103, CLM-104) already have the same correction as case C, so the curator sees a recurring pattern.
+Closed claims CLM-101 to CLM-106 are history. They feed `desk_metrics` and the backtests. Two of them (CLM-103 armchair, CLM-104 rug) already have the same correction as case C, so the curator sees a pattern, not a one-off.
 
 ### Demo script
 
 1. `reset_demo` with `confirm: true`.
-2. **A:** `ask_system_one` CLM-002 → `route_claim` → `record_agent_decision` (`PROPOSE_PAYMENT`, role `Policy`).
-3. **B:** same for CLM-001 → `REQUEST_EVIDENCE` (role `Intake`).
-4. **C:** same for CLM-003 → `ADJUSTER_REVIEW` (role `Evidence`). An adjuster replies in Slack → `record_adjuster_decision` (`Sara Lind`, `REQUEST_EVIDENCE`, with a `lesson_hint`).
-5. **Nightly curator** (run it by hand in the demo): `list_corrections` → `propose_lesson` with source corrections `COR-001`, `COR-002`, `COR-003` and
+2. **A:** `ask_system_one` CLM-001 (nothing to ask without a photo) → `route_claim` → `record_agent_decision` (`REQUEST_EVIDENCE`, role `Intake`).
+3. **B:** `ask_system_one` CLM-002 → `route_claim` → `record_agent_decision` (`PROPOSE_PAYMENT`, role `Policy`) → `SETTLED_AUTO`, EUR 60.
+4. **C:** same for CLM-003 → `PROPOSE_PAYMENT` EUR 120, `AWAITING_ADJUSTER`. The adjuster replies in Slack → `record_adjuster_decision` (`Sara Lind`, `ADJUSTER_REVIEW`, reason, `lesson_hint`).
+5. **Nightly curator** (`@ClaimShift review lessons` in the demo): `list_corrections` → `propose_lesson` with source corrections `COR-001`, `COR-002`, `COR-003` and
    ```json
    {
-     "when": {
-       "damage_type_in": ["liquid_spill"],
-       "uncertain_checks_any": ["pre_existing_signs", "damage_type"],
-       "evidence_missing_all": ["source_photo"]
-     },
-     "then_route": "REQUEST_EVIDENCE",
-     "then_request": "source_photo: a photo of what spilled and a close-up of the edge of the stain"
+     "title": "Water stain does not prove sudden accidental cover",
+     "when": { "answers_all": { "water_staining_visible": "yes", "timing_unverified": "yes" } },
+     "then_route": "ADJUSTER_REVIEW",
+     "then_instruction": "Visible water staining does not establish sudden accidental damage under HHC-01 v1. Photo and receipt do not override this."
    }
    ```
-   The backtest changes CLM-103, CLM-104 and CLM-003, agrees with the humans on all three, and leaves the rest unchanged → `PASS`.
-6. Jonas Berg approves in Slack → `approve_lesson` (`LES-001`, `Jonas Berg`).
-7. **D:** `ask_system_one` CLM-004 → `route_claim` now says `REQUEST_EVIDENCE` with `lesson_applied: LES-001` → record it → `add_evidence` (`source_photo`) → ask again → route → `PROPOSE_PAYMENT` EUR 100, settles on its own.
-8. `desk_metrics` for the weekly report.
+   The result is lesson **HHC-01-L01**. Its backtest asks System One the two new questions again over the evidence the desk had for every past claim, changes CLM-103, CLM-104 and CLM-003 to `ADJUSTER_REVIEW`, agrees with the humans on all three, and leaves the rest unchanged → `PASS`.
+6. Jonas Berg replies `APPROVE_LESSON HHC-01-L01` → `approve_lesson` (`HHC-01-L01`, `Jonas Berg`).
+7. **D:** `route_claim` CLM-004 says `CHECKS_PENDING` for the two new questions → `ask_system_one` → `route_claim` → `ADJUSTER_REVIEW` with `lesson_applied: HHC-01-L01` → `record_agent_decision`.
+8. Regression: CLM-002 still routes to `PROPOSE_PAYMENT` EUR 60 with the lesson active.
+9. `desk_metrics` for the weekly report.
 
 ## Tools
 
 | Tool | What it does |
 |---|---|
-| `get_policy` | Policy HHC-01 v1, desk rules, humans, and the System One question catalogue (state, type, instructions, criteria) |
+| `get_policy` | Policy HHC-01 v1, desk rules, humans, and the System One question catalogue |
 | `list_claims`, `get_claim` | Read the shared record |
 | `open_claim`, `add_evidence` | Intake and new evidence from the customer |
 | `ask_system_one` | Typed yes/no and choice questions → answer, probability, band |
 | `locate_damage` | Bounding boxes around the damage in the photo |
 | `compute_payout` | `max(0, min(price, 200) - 20)`, step by step |
-| `route_claim` | Code applies policy and approved lessons |
+| `route_claim` | Code applies policy and active lessons |
 | `record_agent_decision` | Records the desk's outcome; auto-settles when allowed |
-| `record_adjuster_decision` | Records a named human's decision; detects corrections |
+| `record_adjuster_decision` | Records a named human's decision (`APPROVE_PAYMENT`, `REQUEST_EVIDENCE`, `DECLINE`, `ADJUSTER_REVIEW`); detects corrections |
 | `list_corrections`, `propose_lesson`, `approve_lesson`, `retire_lesson`, `list_lessons` | Learning loop |
 | `desk_metrics` | Time to first decision, share settled without an adjuster, simulated amount paid, correction rate |
 | `reset_demo` | Back to the seed data |
+
+## Connecting it in Fleet
+
+Add an MCP server in Fleet with the URL `https://claimshift-mcp.onrender.com/mcp`, then select the tools. In `tools.json` they replace the `demo_optional` placeholders (`claim_record_read`, `claim_record_write`, `liquid_d1_system_one`, `vlm_inspect_image`, `receipt_extract`). Each entry looks like:
+
+```json
+{ "name": "route_claim", "mcp_server_url": "https://claimshift-mcp.onrender.com/mcp", "mcp_server_name": "claimshift", "display_name": "route_claim" }
+```
+
+Which skill uses which tool:
+
+| Skill | Tools |
+|---|---|
+| `claim-intake` | `get_claim`, `open_claim`, `add_evidence` |
+| `evidence-inspector` | `ask_system_one`, `locate_damage` |
+| `hhc01-claim-review` | `route_claim`, `compute_payout`, `record_agent_decision` |
+| `independent-checker` | `get_claim`, `route_claim` (the recommendation must match the route) |
+| `claims-curator` | `list_corrections`, `propose_lesson`, `list_lessons`, `approve_lesson` (only after the Slack approval), `desk_metrics` |
+| Adjuster replies in Slack | `record_adjuster_decision` |
+
+Lessons now live in the server (`list_lessons`) instead of being edited by hand in `Fleet_Agent/lessons/HHC-01-active.md`. That file can stay as the human-readable copy for the hand-in.
+
+`Fleet_Agent/config.json` says approval is required above EUR 150; the server's auto-settle limit is **EUR 100** (`auto_settle` in [`policy.json`](claimshift/seed/policy.json)). Change one of them so they agree.
 
 ## Run and test locally
 
@@ -96,15 +130,13 @@ The live state is written to `state/desk_state.json` (ignored by git). Change th
 
 ## Deploy (Render)
 
-1. New **Web Service** from this GitHub repo, **Root Directory** `MCP_Server`, runtime **Docker**. Render sets `PORT`.
-2. Health check path: `/health`.
-3. Optional: set `CLAIMSHIFT_TOKEN` to require `Authorization: Bearer <token>` on `/mcp` (only if Fleet lets us send that header).
-4. In Fleet, add the MCP server URL `https://<service>.onrender.com/mcp`.
+The service `claimshift-mcp` is a Docker web service on Render's free plan, built from branch `alvaro/mcp-server`, root directory `MCP_Server`, health check `/health`.
 
-On Render's free plan the disk is not kept between restarts, so the desk returns to the seed data after a redeploy or a sleep. Run `reset_demo` before every demo anyway.
+- **Redeploying:** Render does not redeploy on push for this repo. After pushing, use **Manual Deploy → Deploy latest commit** in the Render dashboard.
+- **Free plan:** the service sleeps when idle (the first call can take about 50 seconds) and its disk is not kept, so the desk returns to the seed data after a restart. Before a demo, open `/health` to wake it, then run `reset_demo`.
+- **Optional token:** set `CLAIMSHIFT_TOKEN` to require `Authorization: Bearer <token>` on `/mcp` (only if Fleet lets us send that header).
 
-## For the rest of the group
+## Still needed from the group
 
-- **Demo files (Persona 4):** add the photos and receipts the seed points to: `Demo_Claims/CLM-001/damage-photo.jpg`, `Demo_Claims/CLM-003/damage-photo.jpg` and `purchase-receipt.pdf`, `Demo_Claims/CLM-004/damage-photo.jpg` and `purchase-receipt.pdf`, plus a source photo for CLM-003 and CLM-004. The receipt prices must match the seed (EUR 180 and EUR 120).
-- **Agent (Pablo):** the current `AGENTS.md` says the adjuster makes every final decision. The server lets small, confident claims settle on their own (`auto_settle` in [`policy.json`](claimshift/seed/policy.json)); set `"enabled": false` there if the group decides against it. The humans' names are also in `policy.json`.
-- **Skills:** each role in `record_agent_decision` (`Intake`, `Evidence`, `Policy`, `Checker`, `Curator`) can have its own `SKILL.md`.
+- **Demo files:** real water-stain photos for CLM-003 and CLM-004 (the current `water-stain-photo-placeholder.png` files are copies of the lamp photo), and cushion receipts at **EUR 140** (the current receipts are copies of the EUR 80 lamp receipt).
+- **Fleet:** replace the placeholder tools in `tools.json` with the tools above, add one line per skill saying which tools it calls, and align the EUR 100 / EUR 150 limit.

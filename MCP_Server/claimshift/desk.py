@@ -26,19 +26,21 @@ from typing import Any, Callable
 SEED_DIR = Path(__file__).parent / "seed"
 
 OUTCOMES = ("REQUEST_EVIDENCE", "PROPOSE_PAYMENT", "ADJUSTER_REVIEW")
-HUMAN_DECISIONS = ("APPROVE_PAYMENT", "REQUEST_EVIDENCE", "DECLINE")
+HUMAN_DECISIONS = ("APPROVE_PAYMENT", "REQUEST_EVIDENCE", "DECLINE", "ADJUSTER_REVIEW")
 AGENT_ROLES = ("Intake", "Evidence", "Policy", "Checker", "Curator")
 EVIDENCE_KINDS = ("description", "damage_photo", "receipt", "source_photo", "other")
 OPEN_STATUSES = ("OPEN", "AWAITING_CUSTOMER", "AWAITING_ADJUSTER")
 CLOSED_STATUSES = ("SETTLED", "SETTLED_AUTO", "DECLINED")
-LESSON_CONDITION_KEYS = ("damage_type_in", "uncertain_checks_any", "evidence_missing_all")
+LESSON_CONDITION_KEYS = ("answers_all", "damage_type_in", "uncertain_checks_any", "evidence_missing_all")
 
 # What the desk should have done, given the human's first action on a claim.
 # The desk can never decline, so a human DECLINE means "should have gone to an adjuster".
+# A human ADJUSTER_REVIEW means "I take this claim for manual review".
 HUMAN_ACTION_TO_DESK_OUTCOME = {
     "APPROVE_PAYMENT": "PROPOSE_PAYMENT",
     "REQUEST_EVIDENCE": "REQUEST_EVIDENCE",
     "DECLINE": "ADJUSTER_REVIEW",
+    "ADJUSTER_REVIEW": "ADJUSTER_REVIEW",
 }
 
 
@@ -283,17 +285,20 @@ class Desk:
 
     # ------------------------------------------------------------- System One
 
-    def _simulated_d1(self, claim: dict[str, Any], question_id: str) -> dict[str, Any] | None:
+    def _simulated_d1(
+        self, claim: dict[str, Any], question_id: str, kinds: set[str] | None = None
+    ) -> dict[str, Any] | None:
         """Stand-in for a typed decision model such as Liquid AI d1.
 
         Answers come from seed/model_answers.json. Replace this method to call a
         real model: it receives the claim (state) and the question (type,
         instructions, criteria) and must return the same answer shape.
+        `kinds` limits the evidence to what the desk had at an earlier moment (backtests).
         """
         layers = self.model_answers.get(claim["claim_id"])
         if not layers:
             return None
-        present = self.evidence_kinds(claim)
+        present = self.evidence_kinds(claim) if kinds is None else kinds
         result = None
         for layer in layers:
             if set(layer["requires"]) <= present and question_id in layer["answers"]:
@@ -309,7 +314,7 @@ class Desk:
             if not questions:
                 questions = [
                     q
-                    for q in self.policy["desk_rules"]["required_checks"]
+                    for q in self.checks_needed(self._active_lessons())
                     if q not in claim["checks"] and set(self.mandatory_state(q)) <= present
                 ]
                 if not questions:
@@ -408,7 +413,7 @@ class Desk:
     ) -> dict[str, Any]:
         """Apply the policy and desk rules. Pure function: used live and by backtests."""
         rules = self.policy["desk_rules"]
-        required_checks = rules["required_checks"]
+        required_checks = self.checks_needed(lessons)
         askable = [q for q in required_checks if set(self.mandatory_state(q)) <= kinds]
         pending = [q for q in askable if q not in answers]
         if pending:
@@ -460,13 +465,19 @@ class Desk:
         for lesson in lessons:
             if self._lesson_matches(lesson["when"], kinds, values, bands):
                 then = lesson["then"]
+                reasons = [f"Lesson {lesson['lesson_id']} ({lesson['status'].lower()}): {lesson['title']}"]
+                sources = ", ".join(lesson.get("source_claims", []))
+                if sources:
+                    reasons.append(f"Learned from {sources}.")
+                if then["route"] == "ADJUSTER_REVIEW" and then.get("instruction"):
+                    reasons.append(then["instruction"])
                 return {
                     **result,
                     "outcome": then["route"],
                     "approval": "ADJUSTER" if then["route"] == "ADJUSTER_REVIEW" else None,
                     "lesson_applied": lesson["lesson_id"],
-                    "evidence_requested": [then["request"]] if then["route"] == "REQUEST_EVIDENCE" else [],
-                    "reasons": [f"Approved lesson {lesson['lesson_id']}: {lesson['title']}"],
+                    "evidence_requested": [then["instruction"]] if then["route"] == "REQUEST_EVIDENCE" else [],
+                    "reasons": reasons,
                 }
 
         uncertain = [q for q in required_checks if bands.get(q) == "human"]
@@ -504,8 +515,24 @@ class Desk:
         )
         return {**result, "outcome": "PROPOSE_PAYMENT", "approval": approval, "payout": payout, "reasons": reasons}
 
+    def checks_needed(self, lessons: list[dict[str, Any]]) -> list[str]:
+        """Required checks, plus any question an active lesson depends on.
+
+        This is how a lesson can teach the desk to ask a new question.
+        """
+        needed = list(self.policy["desk_rules"]["required_checks"])
+        for lesson in lessons:
+            when = lesson["when"]
+            for q in list(when.get("answers_all", {})) + list(when.get("uncertain_checks_any", [])):
+                if q not in needed:
+                    needed.append(q)
+        return needed
+
     @staticmethod
     def _lesson_matches(when: dict[str, Any], kinds: set[str], values: dict[str, Any], bands: dict[str, str]) -> bool:
+        for question, expected in when.get("answers_all", {}).items():
+            if values.get(question) != expected:
+                return False
         if "damage_type_in" in when and values.get("damage_type") not in when["damage_type_in"]:
             return False
         if "uncertain_checks_any" in when and not any(bands.get(q) != "act" for q in when["uncertain_checks_any"]):
@@ -677,8 +704,12 @@ class Desk:
                 kind = "PAYMENT_OVERRULED"
             elif agent_outcome == "PROPOSE_PAYMENT" and decision == "APPROVE_PAYMENT" and latest.get("payout_eur") != amount:
                 kind = "AMOUNT_CHANGED"
+            elif agent_outcome == "PROPOSE_PAYMENT" and decision == "ADJUSTER_REVIEW":
+                kind = "PAYMENT_OVERRULED"
             elif agent_outcome == "REQUEST_EVIDENCE" and decision == "APPROVE_PAYMENT":
                 kind = "UNNEEDED_REQUEST"
+            elif agent_outcome == "REQUEST_EVIDENCE" and decision in ("DECLINE", "ADJUSTER_REVIEW"):
+                kind = "MISSED_REVIEW"
             if lesson_hint and kind is None:
                 kind = "ADJUSTER_NOTE"
 
@@ -738,6 +769,13 @@ class Desk:
                 claim["status"] = "AWAITING_CUSTOMER"
                 claim["evidence_requested"] = [reason]
                 next_step = f"Ask the customer for what {person['name']} requested: {reason}"
+            elif decision == "ADJUSTER_REVIEW":
+                claim["status"] = "AWAITING_ADJUSTER"
+                claim["assigned_to"] = person["name"]
+                next_step = (
+                    f"{person['name']} is reviewing {claim['claim_id']} manually. Do not propose an outcome; "
+                    "tell the customer the claim is with an adjuster."
+                )
             else:
                 claim.update(status="DECLINED", payout_eur=0)
                 next_step = (
@@ -912,7 +950,7 @@ class Desk:
             rows.sort(key=lambda r: r["at"])
             return {"ok": True, "count": len(rows), "corrections": rows}
 
-    def _validate_lesson(self, when: dict[str, Any], route: str, request: str | None) -> dict[str, Any]:
+    def _validate_lesson(self, when: dict[str, Any], route: str, instruction: str | None) -> dict[str, Any]:
         when = {k: v for k, v in (when or {}).items() if v}
         unknown = [k for k in when if k not in LESSON_CONDITION_KEYS]
         if unknown or not when:
@@ -920,13 +958,21 @@ class Desk:
                 "BAD_CONDITION",
                 "A lesson needs at least one condition, using only: " + ", ".join(LESSON_CONDITION_KEYS),
             )
+        for question, answer in when.get("answers_all", {}).items():
+            spec = self.questions.get(question)
+            if spec is None or spec["type"] == "box":
+                raise DeskError("BAD_CONDITION", f"{question} is not a yes/no or choice question in the catalogue.")
+            if answer not in spec["criteria"]:
+                raise DeskError(
+                    "BAD_CONDITION", f"{answer} is not a possible answer to {question}: {list(spec['criteria'])}."
+                )
         options = list(self.questions["damage_type"]["criteria"])
         for value in when.get("damage_type_in", []):
             if value not in options:
                 raise DeskError("BAD_CONDITION", f"damage_type_in values must be among {options}.")
         for value in when.get("uncertain_checks_any", []):
-            if value not in self.policy["desk_rules"]["required_checks"]:
-                raise DeskError("BAD_CONDITION", f"{value} is not a required check.")
+            if value not in self.questions or self.questions[value]["type"] == "box":
+                raise DeskError("BAD_CONDITION", f"{value} is not a yes/no or choice question in the catalogue.")
         for value in when.get("evidence_missing_all", []):
             if value not in EVIDENCE_KINDS:
                 raise DeskError("BAD_CONDITION", f"{value} is not an evidence kind.")
@@ -936,14 +982,35 @@ class Desk:
                 "ROUTE_NOT_ALLOWED",
                 f"A lesson can only route to {', '.join(allowed)}. {self.policy['desk_rules']['lesson_rule']}",
             )
-        if route == "REQUEST_EVIDENCE" and not request:
-            raise DeskError("REQUEST_MISSING", "A REQUEST_EVIDENCE lesson must say exactly what to ask the customer for.")
+        if route == "REQUEST_EVIDENCE" and not instruction:
+            raise DeskError(
+                "INSTRUCTION_MISSING", "A REQUEST_EVIDENCE lesson must say exactly what to ask the customer for."
+            )
         return when
 
+    def _replay_answers(self, claim: dict[str, Any], fp: dict[str, Any], lessons: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]:
+        """First-pass answers, plus System One answers to any question the lessons add,
+        asked again over the evidence the desk had at the time."""
+        kinds = set(fp["evidence_kinds"])
+        answers = dict(fp["answers"])
+        replayed = []
+        for q in self.checks_needed(lessons):
+            if q in answers or not set(self.mandatory_state(q)) <= kinds:
+                continue
+            raw = self._simulated_d1(claim, q, kinds)
+            answers[q] = raw if raw is not None else {"answer": None}
+            replayed.append(q)
+        return answers, replayed
+
     def backtest(self, lesson: dict[str, Any]) -> dict[str, Any]:
-        """Replay every claim the desk has already handled, with and without the lesson."""
+        """Replay every claim the desk has already handled, with and without the lesson.
+
+        If the lesson depends on a question the desk did not ask at the time, System One
+        is asked that question again over the evidence the desk had then.
+        """
         baseline_lessons = self._active_lessons(exclude=lesson["lesson_id"])
         changed, unchanged = [], 0
+        replayed_questions: set[str] = set()
         for claim in self.state["claims"].values():
             fp = claim.get("first_pass")
             if not fp:
@@ -951,7 +1018,9 @@ class Desk:
             kinds = set(fp["evidence_kinds"])
             price = self.receipt_price(claim, kinds)
             before = self.route(kinds, fp["answers"], price, baseline_lessons)
-            after = self.route(kinds, fp["answers"], price, baseline_lessons + [lesson])
+            answers, replayed = self._replay_answers(claim, fp, baseline_lessons + [lesson])
+            replayed_questions.update(replayed)
+            after = self.route(kinds, answers, price, baseline_lessons + [lesson])
             if before["outcome"] == after["outcome"]:
                 unchanged += 1
                 continue
@@ -973,6 +1042,7 @@ class Desk:
         verdict = "PASS" if changed and disagreed == 0 else ("NO_EFFECT" if not changed else "FAIL")
         return {
             "replayed_claims": unchanged + len(changed),
+            "questions_asked_again": sorted(replayed_questions),
             "unchanged": unchanged,
             "changed": changed,
             "agreed_with_humans": agreed,
@@ -988,7 +1058,7 @@ class Desk:
         source_correction_ids: list[str],
         when: dict[str, Any],
         then_route: str,
-        then_request: str | None = None,
+        then_instruction: str | None = None,
     ) -> dict[str, Any]:
         with self.lock:
             all_corrections = {
@@ -1000,16 +1070,16 @@ class Desk:
                     "UNKNOWN_CORRECTION",
                     "A lesson must cite the corrections it comes from. Unknown: " + ", ".join(missing or ["(none given)"]),
                 )
-            clean_when = self._validate_lesson(when, then_route, then_request)
+            clean_when = self._validate_lesson(when, then_route, then_instruction)
             lesson = {
-                "lesson_id": f"LES-{self._next('lesson'):03d}",
+                "lesson_id": f"{self.policy['policy_id']}-L{self._next('lesson'):02d}",
                 "title": title,
                 "rationale": rationale,
                 "status": "CANDIDATE",
                 "source_corrections": source_correction_ids,
                 "source_claims": sorted({all_corrections[c]["claim_id"] for c in source_correction_ids}),
                 "when": clean_when,
-                "then": {"route": then_route, "request": then_request},
+                "then": {"route": then_route, "instruction": then_instruction},
                 "proposed_at": self._now(),
                 "proposed_by": "ClaimShift [Curator]",
                 "approved_by": None,
@@ -1030,7 +1100,7 @@ class Desk:
 
     def _lesson(self, lesson_id: str) -> dict[str, Any]:
         for lesson in self.state["lessons"]:
-            if lesson["lesson_id"] == lesson_id.strip().upper():
+            if lesson["lesson_id"].upper() == lesson_id.strip().upper():
                 return lesson
         raise DeskError("UNKNOWN_LESSON", f"No lesson with id {lesson_id}.")
 

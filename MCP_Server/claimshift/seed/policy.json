@@ -46,20 +46,38 @@
       "pre_existing_signs",
       "damage_type"
     ],
-    "lesson_routes_allowed": ["REQUEST_EVIDENCE", "ADJUSTER_REVIEW"],
-    "lesson_rule": "A lesson can make the desk ask for more evidence or escalate sooner. A lesson can never approve a payment or decline a claim."
+    "lesson_routes_allowed": [
+      "REQUEST_EVIDENCE",
+      "ADJUSTER_REVIEW"
+    ],
+    "lesson_rule": "A lesson can make the desk ask for more evidence or send a claim to an adjuster sooner. A lesson can never approve a payment or decline a claim.",
+    "optional_checks": [
+      "water_staining_visible",
+      "timing_unverified"
+    ],
+    "optional_checks_note": "Asked only when an active lesson depends on them. A lesson can teach the desk to ask a new question."
   },
   "humans": [
     {
       "name": "Sara Lind",
       "role": "adjuster",
-      "decides": ["APPROVE_PAYMENT", "REQUEST_EVIDENCE", "DECLINE"],
+      "decides": [
+        "APPROVE_PAYMENT",
+        "REQUEST_EVIDENCE",
+        "DECLINE",
+        "ADJUSTER_REVIEW"
+      ],
       "approves_lessons": false
     },
     {
       "name": "Jonas Berg",
       "role": "claims lead",
-      "decides": ["APPROVE_PAYMENT", "REQUEST_EVIDENCE", "DECLINE"],
+      "decides": [
+        "APPROVE_PAYMENT",
+        "REQUEST_EVIDENCE",
+        "DECLINE",
+        "ADJUSTER_REVIEW"
+      ],
       "approves_lessons": true
     }
   ]
