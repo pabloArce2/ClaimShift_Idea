@@ -31,6 +31,8 @@ The repository defines 11 typed System One checks and a `liquid_d1_system_one` t
 
 This package was prepared from Filippos's branch and pushed as [`submission-prep`](https://github.com/pabloArce2/ClaimShift_Idea/tree/submission-prep). To download the whole project from GitHub, select that branch, then **Code → Download ZIP**. Alvaro's open [PR #1](https://github.com/pabloArce2/ClaimShift_Idea/pull/1) adds a separate MCP server from `alvaro/mcp-server` to `main`. Its payout and approval language differs from the Filippos design, so review the rules before merging it.
 
+See [BRANCH_AUDIT.md](BRANCH_AUDIT.md) for the full comparison of `main`, `Filippos`, `submission-prep` and Alvaro's PR, including the live server's read-only verification.
+
 ## Local verification
 
 ```powershell
