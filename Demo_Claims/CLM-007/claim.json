@@ -1,0 +1,102 @@
+{
+  "claim": {
+    "claim_id": "CLM-007",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-007",
+    "incident": {
+      "what": "Table lamp fell off a side table; the base broke",
+      "when": "Monday",
+      "date": "2026-11-30"
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "PRESENT",
+      "receipt": "PRESENT"
+    },
+    "visual_check_performed": true,
+    "receipt": {
+      "receipt_id": "DEMO-RCPT-007",
+      "merchant": "Lumen Demo Electronics (fictional)",
+      "item": "Electric kettle 1.7 L",
+      "purchase_date": "2026-08-03",
+      "total_eur": 35.0
+    },
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "photo_quality": {
+        "score": 5,
+        "p": 0.93
+      },
+      "receipt_readable": {
+        "p_yes": 0.98
+      },
+      "visible_damage": {
+        "p_yes": 0.96
+      },
+      "damage_type": {
+        "choice": "break_or_crack",
+        "p": 0.92
+      },
+      "item_matches_receipt": {
+        "p_yes": 0.04
+      },
+      "item_matches_description": {
+        "p_yes": 0.94
+      },
+      "water_source": {
+        "choice": "not_water",
+        "p": 0.97
+      },
+      "onset": {
+        "choice": "sudden_single_event",
+        "p": 0.9
+      }
+    }
+  },
+  "demo": {
+    "title": "Lamp photo with a kettle receipt",
+    "tests": "Source conflict: the receipt is for a different item, so a neutral ADJUSTER_REVIEW",
+    "group": "edge",
+    "slack_message": "@ClaimShift CLM-007: My table lamp fell off the side table on Monday and the base broke. Photo and receipt attached. Review under HHC-01 v1.",
+    "attach": [
+      "../CLM-002/damage-photo.png",
+      "purchase-receipt.pdf"
+    ],
+    "missing_assets": [],
+    "notes": [
+      "ClaimShift describes the mismatch neutrally (a wrong receipt attached by mistake is the likeliest explanation) and never accuses the customer."
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "SOURCE_CONFLICT"
+      ],
+      "payout_eur": null,
+      "approval": null
+    },
+    "after_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "SOURCE_CONFLICT"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}

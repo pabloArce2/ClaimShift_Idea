@@ -1,0 +1,92 @@
+{
+  "claim": {
+    "claim_id": "CLM-016",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-016",
+    "incident": {
+      "what": "Glass fruit bowl fell off the counter; it cracked",
+      "when": "this morning",
+      "date": "2026-12-02"
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "PRESENT",
+      "receipt": "PRESENT"
+    },
+    "visual_check_performed": true,
+    "receipt": {
+      "receipt_id": "DEMO-RCPT-016",
+      "merchant": "Nord Home Demo (fictional)",
+      "item": "Glass fruit bowl",
+      "purchase_date": "2026-07-21",
+      "total_eur": 32.0
+    },
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "photo_quality": {
+        "score": 2,
+        "p": 0.85
+      },
+      "receipt_readable": {
+        "p_yes": 0.98
+      },
+      "water_source": {
+        "choice": "not_water",
+        "p": 0.97
+      },
+      "onset": {
+        "choice": "sudden_single_event",
+        "p": 0.9
+      }
+    }
+  },
+  "demo": {
+    "title": "Glass bowl, blurry photo",
+    "tests": "System One criteria: photo quality score 2, so ClaimShift asks for a clearer photo",
+    "group": "edge",
+    "slack_message": "@ClaimShift CLM-016: My glass fruit bowl fell off the counter this morning and cracked. Photo and receipt attached. Review under HHC-01 v1.",
+    "attach": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ],
+    "missing_assets": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ],
+    "notes": [
+      "Checks that need a usable photo (damage, item match) are skipped, not guessed."
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "REQUEST_EVIDENCE",
+      "reasons": [
+        "UNREADABLE_PHOTO"
+      ],
+      "payout_eur": null,
+      "approval": null
+    },
+    "after_L01": {
+      "route": "REQUEST_EVIDENCE",
+      "reasons": [
+        "UNREADABLE_PHOTO"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}

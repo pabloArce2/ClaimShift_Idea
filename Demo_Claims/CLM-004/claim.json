@@ -1,0 +1,102 @@
+{
+  "claim": {
+    "claim_id": "CLM-004",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-004",
+    "incident": {
+      "what": "Water from the flat above came through the ceiling and soaked a wool rug",
+      "when": "Sunday night",
+      "date": "2026-11-29"
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "PRESENT",
+      "receipt": "PRESENT"
+    },
+    "visual_check_performed": true,
+    "receipt": {
+      "receipt_id": "DEMO-RCPT-004",
+      "merchant": "Nord Home Demo (fictional)",
+      "item": "Wool area rug 160x230",
+      "purchase_date": "2026-05-18",
+      "total_eur": 120.0
+    },
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "photo_quality": {
+        "score": 4,
+        "p": 0.88
+      },
+      "receipt_readable": {
+        "p_yes": 0.98
+      },
+      "visible_damage": {
+        "p_yes": 0.96
+      },
+      "damage_type": {
+        "choice": "liquid_stain",
+        "p": 0.9
+      },
+      "item_matches_receipt": {
+        "p_yes": 0.91
+      },
+      "item_matches_description": {
+        "p_yes": 0.92
+      },
+      "water_source": {
+        "choice": "leak_from_building_or_neighbour",
+        "p": 0.92
+      },
+      "onset": {
+        "choice": "sudden_single_event",
+        "p": 0.84
+      }
+    }
+  },
+  "demo": {
+    "title": "Rug soaked by water through the ceiling (proves the lesson)",
+    "tests": "Learning loop, step 2: the same claim changes route once HHC-01-L01 is approved",
+    "group": "core",
+    "slack_message": "@ClaimShift CLM-004: Water came through the ceiling from the flat above on Sunday night and soaked the wool rug in my living room. There's a dark tide mark across one corner. Photo and receipt attached. Review under HHC-01 v1.",
+    "attach": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ],
+    "missing_assets": [],
+    "script": [
+      "Run once before HHC-01-L01 is approved. Expected: `PROPOSE_PAYMENT` €100.00.",
+      "Run CLM-003 and approve the lesson (see its README).",
+      "Run this claim again. Expected: `ADJUSTER_REVIEW` with `LESSON:HHC-01-L01` cited and payout `Not calculated`."
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "PROPOSE_PAYMENT",
+      "reasons": [],
+      "payout_eur": 100.0,
+      "approval": "ADJUSTER"
+    },
+    "after_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "LESSON:HHC-01-L01"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}

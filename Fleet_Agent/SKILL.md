@@ -5,20 +5,22 @@ description: Use when reviewing a fictional ClaimShift household contents claim 
 
 # Fleet skill location
 
-The canonical policy skill lives at:
+This file is an index for the hand-in. The canonical policy skill is:
 
 **`Fleet_Agent/skills/hhc01-claim-review/SKILL.md`**
 
-Copy that file into LangSmith Fleet when installing or updating the `hhc01-claim-review` skill. Keep this stub in sync with the skills folder.
+Fleet stores each skill in its own folder (`memories/skills/<skill-name>`), and only a skill's `name` and `description` are loaded until the skill is used. Install every folder below as a separate skill, including its resource files.
 
-## Other Fleet skills (install each in Fleet)
+## All seven skills (install each in Fleet)
 
-| Skill | Path |
-|-------|------|
-| claim-intake | `skills/claim-intake/SKILL.md` |
-| evidence-inspector | `skills/evidence-inspector/SKILL.md` |
-| hhc01-claim-review | `skills/hhc01-claim-review/SKILL.md` |
-| independent-checker | `skills/independent-checker/SKILL.md` |
-| claims-curator | `skills/claims-curator/SKILL.md` |
+| Order | Skill | Path | Resource files |
+|---|---|---|---|
+| 1 | claim-intake | `skills/claim-intake/SKILL.md` | — |
+| 2 and 4 | escalation-gate | `skills/escalation-gate/SKILL.md` | `stop_checks.json` |
+| 3 | evidence-inspector | `skills/evidence-inspector/SKILL.md` | `system_one_checks.json` |
+| 5 | hhc01-claim-review | `skills/hhc01-claim-review/SKILL.md` | — |
+| 6 | independent-checker | `skills/independent-checker/SKILL.md` | — |
+| scheduled | claims-curator | `skills/claims-curator/SKILL.md` | — |
+| scheduled | desk-digest | `skills/desk-digest/SKILL.md` | — |
 
-See `Fleet_Agent/Learning_Loop.md` for correction → lesson → CLM-003 / CLM-004.
+Lessons: `lessons/HHC-01-active.md`. Learning loop: `Learning_Loop.md`. Policy text: `DEMO_POLICY.md`.

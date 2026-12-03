@@ -1,0 +1,102 @@
+{
+  "claim": {
+    "claim_id": "CLM-018",
+    "policy_version": "HHC-02",
+    "claimant": "demo-customer-018",
+    "incident": {
+      "what": "Reading lamp fell off the desk; the shade split",
+      "when": "yesterday",
+      "date": "2026-12-01"
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "PRESENT",
+      "receipt": "PRESENT"
+    },
+    "visual_check_performed": true,
+    "receipt": {
+      "receipt_id": "DEMO-RCPT-018",
+      "merchant": "Nord Home Demo (fictional)",
+      "item": "Reading lamp",
+      "purchase_date": "2026-09-12",
+      "total_eur": 70.0
+    },
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "photo_quality": {
+        "score": 5,
+        "p": 0.93
+      },
+      "receipt_readable": {
+        "p_yes": 0.98
+      },
+      "visible_damage": {
+        "p_yes": 0.96
+      },
+      "damage_type": {
+        "choice": "break_or_crack",
+        "p": 0.92
+      },
+      "item_matches_receipt": {
+        "p_yes": 0.93
+      },
+      "item_matches_description": {
+        "p_yes": 0.94
+      },
+      "water_source": {
+        "choice": "not_water",
+        "p": 0.97
+      },
+      "onset": {
+        "choice": "sudden_single_event",
+        "p": 0.9
+      }
+    }
+  },
+  "demo": {
+    "title": "Lamp claim under policy HHC-02",
+    "tests": "Unsupported policy version: ADJUSTER_REVIEW, never HHC-01 rules applied to another contract",
+    "group": "edge",
+    "slack_message": "@ClaimShift CLM-018: My reading lamp fell off the desk yesterday and the shade split. Photo and receipt attached. Policy HHC-02.",
+    "attach": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ],
+    "missing_assets": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "POLICY_NOT_SUPPORTED"
+      ],
+      "payout_eur": null,
+      "approval": null
+    },
+    "after_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "POLICY_NOT_SUPPORTED"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}

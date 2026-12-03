@@ -1,0 +1,106 @@
+{
+  "spec": "System One checks used by the evidence-inspector skill. The VLM turns the photo into structured observations; each check below then asks one typed question over that state. Type names follow TypeSafe's question primitives (Noul = yes/no probability, Choice = one of a bounded list, Score = ordinal scale); rename them if your d1 endpoint uses different names. A check whose 'requires' are not met is NOT_CHECKED and has no effect. Order matters: photo_quality and receipt_readable gate the checks after them.",
+  "checks": [
+    {
+      "id": "photo_quality",
+      "type": "Score",
+      "scale": [1, 5],
+      "state": ["damage_photo", "vlm.photo_observation"],
+      "requires": ["photo_file"],
+      "instructions": "How clearly can the claimed item and its condition be seen in this photo? 1 = cannot be evaluated, 5 = very clear.",
+      "criteria": {"min_confidence": 0.7, "usable_at_or_above": 3},
+      "criteria_text": "usable if score >= 3 with p >= 0.70; unusable if score <= 2 with p >= 0.70; otherwise unsure",
+      "on_no": "REQUEST_EVIDENCE:UNREADABLE_PHOTO",
+      "on_unsure": "REQUEST_EVIDENCE:UNREADABLE_PHOTO",
+      "tool": "vlm_inspect_image + liquid_d1_system_one"
+    },
+    {
+      "id": "receipt_readable",
+      "type": "Noul",
+      "state": ["receipt_file", "receipt_extract.fields"],
+      "requires": ["receipt_file"],
+      "instructions": "Can the item description, the purchase date and the total be read on this receipt?",
+      "criteria": {"yes_at_or_above": 0.8, "no_at_or_below": 0.2},
+      "criteria_text": "yes if p >= 0.80; no if p <= 0.20; otherwise unsure",
+      "on_no": "REQUEST_EVIDENCE:UNREADABLE_RECEIPT",
+      "on_unsure": "REQUEST_EVIDENCE:UNREADABLE_RECEIPT",
+      "tool": "receipt_extract + liquid_d1_system_one"
+    },
+    {
+      "id": "visible_damage",
+      "type": "Noul",
+      "state": ["vlm.photo_observation", "intake.item"],
+      "requires": ["photo_usable"],
+      "instructions": "Is physical damage visible on the claimed item in this photo?",
+      "criteria": {"yes_at_or_above": 0.8, "no_at_or_below": 0.2},
+      "criteria_text": "yes if p >= 0.80; no if p <= 0.20; otherwise unsure",
+      "on_no": "ADJUSTER_REVIEW:SOURCE_CONFLICT",
+      "on_unsure": "ADJUSTER_REVIEW:LOW_CONFIDENCE",
+      "tool": "liquid_d1_system_one"
+    },
+    {
+      "id": "damage_type",
+      "type": "Choice",
+      "state": ["vlm.photo_observation"],
+      "requires": ["photo_usable"],
+      "instructions": "Which kind of damage is visible on the item?",
+      "choices": ["break_or_crack", "tear_or_cut", "liquid_stain", "scorch_or_burn", "other", "none_visible"],
+      "criteria": {"min_confidence": 0.7},
+      "criteria_text": "accept the top choice if p >= 0.70; otherwise treat as 'other'",
+      "on_unsure": "TREAT_AS:other",
+      "tool": "liquid_d1_system_one"
+    },
+    {
+      "id": "item_matches_receipt",
+      "type": "Noul",
+      "state": ["vlm.photo_observation", "receipt_extract.line_items"],
+      "requires": ["photo_usable", "receipt_readable"],
+      "instructions": "Is the item in the photo the item listed on the receipt?",
+      "criteria": {"yes_at_or_above": 0.8, "no_at_or_below": 0.2},
+      "criteria_text": "yes if p >= 0.80; no if p <= 0.20; otherwise unsure",
+      "on_no": "ADJUSTER_REVIEW:SOURCE_CONFLICT",
+      "on_unsure": "ADJUSTER_REVIEW:LOW_CONFIDENCE",
+      "tool": "liquid_d1_system_one"
+    },
+    {
+      "id": "item_matches_description",
+      "type": "Noul",
+      "state": ["vlm.photo_observation", "description"],
+      "requires": ["photo_usable", "description"],
+      "instructions": "Is the item and damage in the photo consistent with what the customer describes?",
+      "criteria": {"yes_at_or_above": 0.8, "no_at_or_below": 0.2},
+      "criteria_text": "yes if p >= 0.80; no if p <= 0.20; otherwise unsure",
+      "on_no": "ADJUSTER_REVIEW:SOURCE_CONFLICT",
+      "on_unsure": "ADJUSTER_REVIEW:LOW_CONFIDENCE",
+      "tool": "liquid_d1_system_one"
+    },
+    {
+      "id": "water_source",
+      "type": "Choice",
+      "state": ["description", "vlm.photo_observation"],
+      "requires": ["description"],
+      "instructions": "If water or another liquid caused the damage, where did it come from?",
+      "choices": ["not_water", "spill_by_insured", "leak_from_building_or_neighbour", "weather_or_flood", "unknown"],
+      "criteria": {"min_confidence": 0.7},
+      "criteria_text": "accept the top choice if p >= 0.70; otherwise treat as 'unknown'",
+      "on_unsure": "TREAT_AS:unknown",
+      "tool": "liquid_d1_system_one"
+    },
+    {
+      "id": "onset",
+      "type": "Choice",
+      "state": ["description", "vlm.photo_observation"],
+      "requires": ["description"],
+      "instructions": "Did the damage happen in one sudden event, build up over time, or is the timing unclear?",
+      "choices": ["sudden_single_event", "gradual_over_time", "unclear"],
+      "criteria": {"min_confidence": 0.7},
+      "criteria_text": "accept the top choice if p >= 0.70; otherwise unsure",
+      "on_choice": {
+        "gradual_over_time": "ADJUSTER_REVIEW:EXCLUSION_QUESTION",
+        "unclear": "ADJUSTER_REVIEW:EXCLUSION_QUESTION"
+      },
+      "on_unsure": "ADJUSTER_REVIEW:LOW_CONFIDENCE",
+      "tool": "liquid_d1_system_one"
+    }
+  ]
+}

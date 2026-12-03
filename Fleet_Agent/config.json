@@ -1,9 +1,11 @@
 {
   "name": "ClaimShift",
-  "description": "Fictional household-contents claims desk — course demo. Multi-skill workflow with human adjuster approval.",
+  "description": "Fictional household-contents claims desk (course demo). Seven skills on one shared claim record; humans approve every decision; hard stops hand big, unsafe or out-of-scope claims to a person.",
   "metadata": {
     "agent_type": "personal",
-    "demo_only": true
+    "demo_only": true,
+    "spec_version": "2.0.0",
+    "how_to_use": "Fleet does not import this file. It is the design spec the team copies into Fleet's drawers (Channels, Schedules, Connections, Knowledge) and the single source of truth that engine/ and tests/ read."
   },
   "config": {
     "configurable": {
@@ -11,32 +13,141 @@
       "slack_mention": "@ClaimShift",
       "policy_version_default": "HHC-01 v1",
       "simulated_payments_only": true,
-      "approval_required_above_eur": 150,
       "llm_model_config": {
         "modelId": "langchain:fast"
       },
+      "model_note": "Use a vision-capable tier (Pro) for claim runs; Fast is enough for the scheduled digest.",
       "triggers_paused": false
     }
   },
+  "policy": {
+    "id": "HHC-01",
+    "version": "v1",
+    "supported_versions": ["HHC-01 v1"],
+    "currency": "EUR",
+    "per_claim_limit_eur": 200,
+    "deductible_eur": 20,
+    "payout_formula": "max(0, min(receipt_total_eur, per_claim_limit_eur) - deductible_eur)"
+  },
+  "authority": {
+    "high_value_stop_above_eur": 500,
+    "high_value_basis": "the higher of the customer's stated amount and the receipt total",
+    "senior_approval_above_payout_eur": 150,
+    "zero_payout_route": "ADJUSTER_REVIEW",
+    "claimant_review_at_prior_claims_12m": 2,
+    "handoff_ack_sla_hours": 4
+  },
+  "routes": {
+    "priority": ["HUMAN_HANDOFF", "ADJUSTER_REVIEW", "REQUEST_EVIDENCE", "PROPOSE_PAYMENT"],
+    "reason_codes": {
+      "HUMAN_HANDOFF": ["HIGH_VALUE", "SAFETY_OR_INJURY", "CUSTOMER_REQUEST", "OUT_OF_MANDATE"],
+      "ADJUSTER_REVIEW": [
+        "POLICY_NOT_SUPPORTED",
+        "VISUAL_CHECK_NOT_PERFORMED",
+        "POSSIBLE_DUPLICATE",
+        "CLAIM_FREQUENCY",
+        "SOURCE_CONFLICT",
+        "EXCLUSION_QUESTION",
+        "LOW_CONFIDENCE",
+        "CHECKS_INCOMPLETE",
+        "ZERO_PAYOUT",
+        "LESSON:<lesson_id>"
+      ],
+      "REQUEST_EVIDENCE": [
+        "MISSING_INCIDENT_DETAILS",
+        "MISSING_PHOTO",
+        "UNREADABLE_PHOTO",
+        "MISSING_RECEIPT",
+        "UNREADABLE_RECEIPT"
+      ],
+      "PROPOSE_PAYMENT": ["SENIOR_APPROVAL_REQUIRED"]
+    }
+  },
+  "people": {
+    "adjusters": "@claims-adjusters",
+    "oncall": "@claims-oncall",
+    "senior_adjuster": "@senior-adjuster",
+    "ops_lead": "@claims-ops-lead",
+    "note": "Slack user groups or demo team members. Map each to a real teammate's handle before the demo."
+  },
+  "autonomy": {
+    "acts_alone": [
+      "open and update the claim record",
+      "inspect evidence and run System One checks",
+      "ask the customer for missing or unreadable evidence",
+      "post digests and lesson drafts"
+    ],
+    "proposes_then_a_human_approves": [
+      "PROPOSE_PAYMENT (adjuster up to EUR 150 payout, senior adjuster above)",
+      "ADJUSTER_REVIEW packages",
+      "lesson activation (APPROVE_LESSON, then Fleet's memory-edit approval)"
+    ],
+    "stops_and_pages_a_person": [
+      "HUMAN_HANDOFF: HIGH_VALUE, SAFETY_OR_INJURY, CUSTOMER_REQUEST, OUT_OF_MANDATE"
+    ]
+  },
   "skills_installed": [
     "claim-intake",
+    "escalation-gate",
     "evidence-inspector",
     "hhc01-claim-review",
     "independent-checker",
-    "claims-curator"
+    "claims-curator",
+    "desk-digest"
   ],
   "workflow_order": [
     "claim-intake",
+    "escalation-gate",
     "evidence-inspector",
+    "escalation-gate",
     "hhc01-claim-review",
     "independent-checker"
   ],
-  "triggers": [
-    "slack-mention-claims-desk",
-    "slack-dm-claimshift"
+  "channels": {
+    "slack": {
+      "channel": "#claims-desk",
+      "starts_a_run": ["@ClaimShift mention in #claims-desk", "direct message to @ClaimShift"],
+      "replies": "in the thread of the message that started the run",
+      "setup": "Fleet: Channels drawer, add Slack, then /invite @ClaimShift in #claims-desk"
+    }
+  },
+  "schedules": [
+    {
+      "id": "nightly-curator",
+      "cron": "0 22 * * *",
+      "timezone": "UTC",
+      "skill": "claims-curator",
+      "prompt": "Run the claims-curator skill: read today's confirmed lesson candidates in #claims-desk and the claim records, group them, and post lesson drafts as PENDING_APPROVAL. Do not edit memory files in this run."
+    },
+    {
+      "id": "morning-digest",
+      "cron": "0 7 * * 1-5",
+      "timezone": "UTC",
+      "skill": "desk-digest",
+      "prompt": "Run the desk-digest skill in digest mode: post the morning digest to #claims-desk and mention @claims-ops-lead."
+    },
+    {
+      "id": "handoff-watchdog",
+      "cron": "0 10,13,16 * * 1-5",
+      "timezone": "UTC",
+      "skill": "desk-digest",
+      "prompt": "Run the desk-digest skill in watchdog mode: re-page any HUMAN_HANDOFF older than 4 hours without a TAKEOVER reply.",
+      "note": "If the Schedules drawer only accepts one time per schedule, create three schedules (10:00, 13:00, 16:00 UTC, weekdays)."
+    }
   ],
-  "cron_schedules": [
-    "0 22 * * *"
-  ],
-  "cron_description": "22:00 UTC — open claims summary + lesson candidates (claims-curator)"
+  "memory": {
+    "auto_loaded": "AGENTS.md, including its Active lessons index",
+    "read_on_demand": ["skills/*/SKILL.md and their resource files", "lessons/HHC-01-active.md"],
+    "memory_edit_approval": "Ask (Fleet default). Keep it on: activating a lesson then needs APPROVE_LESSON plus the memory-edit approval.",
+    "scheduled_runs_write_memory": false,
+    "lesson_regression_set": ["CLM-002", "CLM-003", "CLM-004", "CLM-012", "CLM-014"]
+  },
+  "system_one": {
+    "provider": "liquid_d1_system_one when connected; otherwise the agent's own model answers the same typed question, labelled answered_by: llm_fallback",
+    "question_types": ["Noul", "Choice", "Score"],
+    "check_files": [
+      "skills/escalation-gate/stop_checks.json",
+      "skills/evidence-inspector/system_one_checks.json"
+    ]
+  }
 }

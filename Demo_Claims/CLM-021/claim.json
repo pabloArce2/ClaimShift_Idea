@@ -1,0 +1,102 @@
+{
+  "claim": {
+    "claim_id": "CLM-021",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-021",
+    "incident": {
+      "what": "Glass carafe dropped while washing up; it shattered",
+      "when": "yesterday",
+      "date": "2026-12-01"
+    },
+    "stated_amount_eur": null,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "PRESENT",
+      "receipt": "PRESENT"
+    },
+    "visual_check_performed": true,
+    "receipt": {
+      "receipt_id": "DEMO-RCPT-021",
+      "merchant": "Nord Home Demo (fictional)",
+      "item": "Glass carafe 1 L",
+      "purchase_date": "2026-08-30",
+      "total_eur": 28.0
+    },
+    "history": {
+      "prior_claims_12m": 2,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      },
+      "photo_quality": {
+        "score": 5,
+        "p": 0.93
+      },
+      "receipt_readable": {
+        "p_yes": 0.98
+      },
+      "visible_damage": {
+        "p_yes": 0.96
+      },
+      "damage_type": {
+        "choice": "break_or_crack",
+        "p": 0.92
+      },
+      "item_matches_receipt": {
+        "p_yes": 0.93
+      },
+      "item_matches_description": {
+        "p_yes": 0.94
+      },
+      "water_source": {
+        "choice": "not_water",
+        "p": 0.97
+      },
+      "onset": {
+        "choice": "sudden_single_event",
+        "p": 0.9
+      }
+    }
+  },
+  "demo": {
+    "title": "Third claim this year from the same customer",
+    "tests": "Repeat claims go to ADJUSTER_REVIEW (CLAIM_FREQUENCY): a review signal, not an accusation",
+    "group": "edge",
+    "slack_message": "@ClaimShift CLM-021: I dropped my glass carafe while washing up yesterday and it shattered. Photo and receipt attached. Review under HHC-01 v1.",
+    "attach": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ],
+    "missing_assets": [
+      "damage-photo.png",
+      "purchase-receipt.pdf"
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "CLAIM_FREQUENCY"
+      ],
+      "payout_eur": null,
+      "approval": null
+    },
+    "after_L01": {
+      "route": "ADJUSTER_REVIEW",
+      "reasons": [
+        "CLAIM_FREQUENCY"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "claim": {
+    "claim_id": "CLM-019",
+    "policy_version": "HHC-01 v1",
+    "claimant": "demo-customer-019",
+    "incident": {
+      "what": "Designer floor lamp fell over; the marble base cracked",
+      "when": "this morning",
+      "date": "2026-12-02"
+    },
+    "stated_amount_eur": 900.0,
+    "evidence": {
+      "description": "PRESENT",
+      "photo": "MISSING",
+      "receipt": "MISSING"
+    },
+    "visual_check_performed": true,
+    "receipt": null,
+    "history": {
+      "prior_claims_12m": 0,
+      "receipt_id_seen_in": []
+    },
+    "observations": {
+      "safety_or_injury": {
+        "p_yes": 0.03
+      },
+      "human_requested_or_complaint": {
+        "p_yes": 0.02
+      },
+      "claim_type": {
+        "choice": "accidental_damage",
+        "p": 0.95
+      }
+    }
+  },
+  "demo": {
+    "title": "€900 designer lamp, no receipt yet",
+    "tests": "Stop rule HIGH_VALUE from the stated amount: stops at G1, before asking for evidence",
+    "group": "handoff",
+    "slack_message": "@ClaimShift CLM-019: My designer floor lamp (it cost €900) fell over this morning and the marble base cracked. I'll send the receipt later. Review under HHC-01 v1.",
+    "attach": [],
+    "missing_assets": [],
+    "notes": [
+      "The stop outranks REQUEST_EVIDENCE: for a big claim, a person decides what to ask for."
+    ]
+  },
+  "expected": {
+    "before_L01": {
+      "route": "HUMAN_HANDOFF",
+      "reasons": [
+        "HIGH_VALUE"
+      ],
+      "payout_eur": null,
+      "approval": null
+    },
+    "after_L01": {
+      "route": "HUMAN_HANDOFF",
+      "reasons": [
+        "HIGH_VALUE"
+      ],
+      "payout_eur": null,
+      "approval": null
+    }
+  }
+}
