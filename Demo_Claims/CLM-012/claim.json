@@ -76,9 +76,7 @@
       "damage-photo.png",
       "purchase-receipt.pdf"
     ],
-    "missing_assets": [
-      "damage-photo.png"
-    ],
+    "missing_assets": [],
     "notes": [
       "A good lesson is narrow. HHC-01-L01 is about water from somewhere else; this spill is the customer's own accident.",
       "If this claim flips to review after the lesson, the lesson is too broad: reject or narrow it."

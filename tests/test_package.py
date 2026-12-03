@@ -201,12 +201,14 @@ class GeneratedFiles(unittest.TestCase):
         with zipfile.ZipFile(paths.ZIP) as archive:
             zipped = {name: archive.read(name) for name in archive.namelist() if not name.endswith("/")}
         on_disk = {
-            str(path.relative_to(paths.FLEET)): path.read_bytes()
+            path.relative_to(paths.FLEET).as_posix(): path.read_bytes()
             for path in sorted(paths.FLEET.rglob("*"))
             if path.is_file() and path.name != ".DS_Store"
         }
         self.assertEqual(sorted(zipped), sorted(on_disk), "run: python3 scripts/build_fleet_zip.py")
         for name, content in on_disk.items():
+            if pathlib.PurePosixPath(name).suffix in {".md", ".json"}:
+                content = content.replace(b"\r\n", b"\n")
             self.assertEqual(zipped[name], content, f"{name} changed: run python3 scripts/build_fleet_zip.py")
 
     def test_json_files_parse(self):

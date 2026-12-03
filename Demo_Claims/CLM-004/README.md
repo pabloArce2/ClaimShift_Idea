@@ -4,7 +4,7 @@
 
 **Tests:** Learning loop, step 2: the same claim changes route once HHC-01-L01 is approved  
 **Group:** Core demo (learning loop and the three proposals)  
-**Live-ready in Fleet:** needs damage-photo.png (see [PHOTOS_NEEDED.md](../PHOTOS_NEEDED.md))
+**Live-ready in Fleet:** yes
 
 ## Slack message
 

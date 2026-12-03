@@ -1,10 +1,10 @@
-# Photos needed for the live demo
+# Demo photo status
 
-The lamp photo in [CLM-002](CLM-002/damage-photo.png) is the only real damage photo in the repo. The earlier "water-stain placeholder" files were copies of the lamp photo; they have been removed because they would have made the water-damage claims fail for the wrong reason (`item_matches_receipt` = no).
+The lamp photo in [CLM-002](CLM-002/damage-photo.png) and the priority photos for CLM-003, CLM-004, CLM-006 and CLM-012 are present. All five are synthetic demo assets; the four new photos were AI-generated on 3 December 2026. Do not present them as real customer evidence. CLM-009 and CLM-010 remain optional photo gaps for a longer live demo.
 
-The local tests do not need photos: each `claim.json` contains the typed answers a model should give. The photos matter only for the **live Fleet run**.
+The local tests do not need photos: each `claim.json` contains the typed answers a model should give. The photos matter for the **live Fleet run**; the typed fixture answers remain the source of truth for local routing tests.
 
-## Priority 1: the learning-loop demo
+## Priority 1: the learning-loop demo (complete)
 
 | Claim | Save as | The photo must show |
 |---|---|---|
@@ -12,7 +12,7 @@ The local tests do not need photos: each `claim.json` contains the typed answers
 | CLM-004 | `CLM-004/damage-photo.png` | A wool area rug with a dark water tide mark across one corner |
 | CLM-012 | `CLM-012/damage-photo.png` | A cotton flat-weave rug with a fresh wet stain, an overturned vase and a few flowers beside it |
 
-## Priority 2: other live claims
+## Priority 2: other live claims (CLM-006 complete; CLM-009/010 optional)
 
 | Claim | Save as | The photo must show |
 |---|---|---|

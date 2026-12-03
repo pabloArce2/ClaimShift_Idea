@@ -36,7 +36,7 @@ flowchart LR
 | [`engine/`](engine/) | The routing rules as plain Python (standard library only): the executable spec of AGENTS.md |
 | [`tests/`](tests/) | Rule edge cases, all demo claims before and after the lesson, and consistency checks across docs, config, code and zip |
 | [`mcp_server/`](mcp_server/README.md) | Optional MCP server: the shared claim record plus the routing engine as tools for Fleet |
-| [`Pitch/`](Pitch/) | [Deck outline](Pitch/Pitch_Deck_Outline.md) with market sizing, and [one-pager angles](Pitch/One_Pager_Angles.md) |
+| [`Pitch/`](Pitch/) | [12-page PDF pitch deck](Pitch/ClaimShift_Pitch_Deck.pdf), [Pablo's one-page PDF](Pitch/Pablo_Individual_One_Pager.pdf), the [deck outline](Pitch/Pitch_Deck_Outline.md), and [one-pager angles](Pitch/One_Pager_Angles.md). Rebuild PDFs: `python scripts/build_pdfs.py` (requires ReportLab). |
 | [`Concept.md`](Concept.md) · [`Readings_Map.md`](Readings_Map.md) · [`Implementation_Scope.md`](Implementation_Scope.md) | Pitch narrative · course readings mapped to design choices · what is built and what is left |
 
 ## Run it locally (no installs)
@@ -64,7 +64,7 @@ Changes in this repo do not update Fleet automatically; copy them across after e
 
 ## Live demo (about 10 minutes)
 
-CLM-002 (payment proposal) → CLM-001 (evidence request) → CLM-005 (€1,299 TV: handoff) → CLM-008 (sparks and a burn: handoff with the emergency notice) → CLM-004 before the lesson → CLM-003, correction, lesson approval → CLM-004 again (now adjuster review) → CLM-012 (still paid). The full script, messages and reference outputs are in [Demo_Claims/README.md](Demo_Claims/README.md). The water-damage claims need photos you add yourself: see [PHOTOS_NEEDED.md](Demo_Claims/PHOTOS_NEEDED.md).
+CLM-002 (payment proposal) → CLM-001 (evidence request) → CLM-005 (€1,299 TV: handoff) → CLM-008 (sparks and a burn: handoff with the emergency notice) → CLM-004 before the lesson → CLM-003, correction, lesson approval → CLM-004 again (now adjuster review) → CLM-012 (still paid). The full script, messages and reference outputs are in [Demo_Claims/README.md](Demo_Claims/README.md). The four priority photos are now present and were AI-generated for this fictional demo; see [PHOTOS_NEEDED.md](Demo_Claims/PHOTOS_NEEDED.md).
 
 ## Hand-in checklist (Sunday 6 December)
 
@@ -72,7 +72,9 @@ CLM-002 (payment proposal) → CLM-001 (evidence request) → CLM-005 (€1,299 
 - [x] Learning loop that visibly changes behaviour, with regression cases
 - [x] Hard stops (`HUMAN_HANDOFF`) and authority tiers
 - [x] 22 test claims; fictional receipts for the live ones
-- [ ] Water-stain and appliance photos for CLM-003, CLM-004, CLM-006, CLM-012 ([PHOTOS_NEEDED.md](Demo_Claims/PHOTOS_NEEDED.md))
+- [x] Generated demo photos for CLM-003, CLM-004, CLM-006, CLM-012 ([PHOTOS_NEEDED.md](Demo_Claims/PHOTOS_NEEDED.md))
 - [ ] One live run in Fleet with screenshots (handoff, payment, lesson before and after)
-- [ ] Pitch deck PDF (content ready in [Pitch/Pitch_Deck_Outline.md](Pitch/Pitch_Deck_Outline.md))
-- [ ] One-pager PDF per member ([angles](Pitch/One_Pager_Angles.md))
+- [x] [Pitch deck PDF](Pitch/ClaimShift_Pitch_Deck.pdf) (12 pages, with cited sources and an assumptions-based market scenario)
+- [ ] One-pager PDF per member: [Pablo's PDF](Pitch/Pablo_Individual_One_Pager.pdf) is ready; each other member still needs an original one-page PDF ([angles](Pitch/One_Pager_Angles.md))
+
+See [SUBMISSION.md](SUBMISSION.md) for what to upload and what still needs a live Fleet screenshot.

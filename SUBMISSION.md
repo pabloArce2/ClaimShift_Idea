@@ -1,0 +1,41 @@
+# ClaimShift hand-in and export guide
+
+Deadline in the assignment brief: **Sunday 6 December 2026**. All claims, customers, receipts and payouts here are fictional. The four newly added damage photos are AI-generated demo assets.
+
+## Files to use
+
+| Submission | File | Status |
+|---|---|---|
+| Group agentic design | [`ClaimShift_Fleet.zip`](ClaimShift_Fleet.zip) | Ready. Contains `AGENTS.md`, `config.json`, `tools.json`, the root `SKILL.md`, seven specialist `SKILL.md` files, policy and lesson resources. |
+| Group pitch deck | [`Pitch/ClaimShift_Pitch_Deck.pdf`](Pitch/ClaimShift_Pitch_Deck.pdf) | Ready, 12 pages. The market slide labels assumptions and the d1 integration is described as planned. |
+| Pablo's individual LMS upload | [`Pitch/Pablo_Individual_One_Pager.pdf`](Pitch/Pablo_Individual_One_Pager.pdf) | Ready, exactly one A4 page. Upload this PDF **by itself** to the individual one-page slot. |
+| Each other group member's individual upload | Their own one-page PDF | Still needed. Use [`Pitch/One_Pager_Angles.md`](Pitch/One_Pager_Angles.md) for distinct arguments; do not reuse Pablo's text as another person's submission. |
+
+The source for both PDFs is [`scripts/build_pdfs.py`](scripts/build_pdfs.py). Rebuild with `python scripts/build_pdfs.py` after editing it; this needs ReportLab. The group design ZIP is rebuilt with `python scripts/build_fleet_zip.py`.
+
+## Live Fleet evidence still needed
+
+The repository proves the **local** routing and replay, not a live Fleet integration. Before presenting, run at least one claim in the actual Slack `#claims-desk` channel and capture screenshots or a screen recording of:
+
+1. CLM-002: evidence check and simulated €60 `PROPOSE_PAYMENT`, with human approval visible.
+2. CLM-005 or CLM-008: `HUMAN_HANDOFF` and on-call notification.
+3. CLM-004 before HHC-01-L01, then CLM-003 correction, lesson draft and approvals, then CLM-004 after; CLM-012 should remain a payment proposal.
+
+The message text and expected results are in [`Demo_Claims/README.md`](Demo_Claims/README.md). To use the photos, attach the `damage-photo.png` and `purchase-receipt.pdf` files from each claim folder to its Slack message. Map placeholder handles such as `@claims-oncall` to actual teammates in Fleet/Slack first. If the optional MCP connection is not configured, the Fleet agent can use `RECORD:` blocks in the thread as its fallback record; describe this honestly in the presentation.
+
+## Model claim to make accurately
+
+The repository defines 11 typed System One checks and a `liquid_d1_system_one` tool interface. It does **not** contain a live Liquid API call or proof that a d1 model ran. The working local demonstration uses typed answers in the claim fixtures plus deterministic policy code; Fleet's instructions specify an LLM fallback. The PDF deck makes that distinction. VFlash is an inspiration for structured visual perception, not an installed model in this prototype.
+
+## GitHub branches and pull request
+
+This package was prepared from Filippos's branch. Alvaro's open [PR #1](https://github.com/pabloArce2/ClaimShift_Idea/pull/1) adds a separate MCP server from `alvaro/mcp-server` to `main`. Its payout and approval language differs from the Filippos design, so review the rules before merging it. The submission package can be reviewed and exported from the `submission-prep` branch once pushed.
+
+## Local verification
+
+```powershell
+.venv\Scripts\python.exe -m unittest discover -s tests
+.venv\Scripts\python.exe -m engine replay
+```
+
+The 73 local tests pass on Windows. The replay shows CLM-003 and CLM-004 routed to `ADJUSTER_REVIEW` after HHC-01-L01 while CLM-002 and CLM-012 keep their payment proposals. This is a fixture-level proof of the learning rule, not evidence that real claims outcomes improved.
