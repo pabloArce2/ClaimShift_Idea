@@ -27,17 +27,19 @@ The message text and expected results are in [`Demo_Claims/README.md`](Demo_Clai
 
 The repository defines 11 typed System One checks and a `liquid_d1_system_one` tool interface. It does **not** contain a live Liquid API call or proof that a d1 model ran. The working local demonstration uses typed answers in the claim fixtures plus deterministic policy code; Fleet's instructions specify an LLM fallback. The PDF deck makes that distinction. VFlash is an inspiration for structured visual perception, not an installed model in this prototype.
 
-## GitHub branches and pull request
+## GitHub and export
 
-This package was prepared from Filippos's branch and pushed as [`submission-prep`](https://github.com/pabloArce2/ClaimShift_Idea/tree/submission-prep). To download the whole project from GitHub, select that branch, then **Code → Download ZIP**. Alvaro's open [PR #1](https://github.com/pabloArce2/ClaimShift_Idea/pull/1) adds a separate MCP server from `alvaro/mcp-server` to `main`. Its payout and approval language differs from the Filippos design, so review the rules before merging it.
+The final integrated project is on [`main`](https://github.com/pabloArce2/ClaimShift_Idea). It contains Filippos's expanded harness, Alvaro's extended MCP simulation, the canonical 22-claim engine, the PDFs and the generated demo photos. On GitHub, select `main`, then **Code → Download ZIP** to export the whole project. Alvaro's original [PR #1](https://github.com/pabloArce2/ClaimShift_Idea/pull/1) is included in the merge history; its server was moved to `alvaro_mcp_server/` to avoid a Windows filename collision with `mcp_server/`.
 
-See [BRANCH_AUDIT.md](BRANCH_AUDIT.md) for the full comparison of `main`, `Filippos`, `submission-prep` and Alvaro's PR, including the live server's read-only verification.
+See [BRANCH_AUDIT.md](BRANCH_AUDIT.md) for the integration choices and the remaining difference between the two runnable servers. The existing Render service still runs its pre-merge deployment until its branch/root directory is updated and redeployed.
 
 ## Local verification
 
 ```powershell
 .venv\Scripts\python.exe -m unittest discover -s tests
 .venv\Scripts\python.exe -m engine replay
+cd alvaro_mcp_server
+..\.venv\Scripts\python.exe -m pytest -q tests
 ```
 
-The 73 local tests pass on Windows. The replay shows CLM-003 and CLM-004 routed to `ADJUSTER_REVIEW` after HHC-01-L01 while CLM-002 and CLM-012 keep their payment proposals. This is a fixture-level proof of the learning rule, not evidence that real claims outcomes improved.
+The 74 core tests and 11 extended-server tests pass on Windows. The replay shows CLM-003 and CLM-004 routed to `ADJUSTER_REVIEW` after HHC-01-L01 while CLM-002 and CLM-012 keep their payment proposals. This is a fixture-level proof of the learning rule, not evidence that real claims outcomes improved.

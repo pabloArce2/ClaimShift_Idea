@@ -499,18 +499,13 @@ class Desk:
             }
 
         payout = payout_for(receipt_price, self.policy["valuation"])
-        auto = rules["auto_settle"]
         review = [q for q in required_checks if bands.get(q) == "review"]
         reasons = ["All required evidence present, no conflict, every check answered with enough confidence."]
         if review:
             reasons.append("System Two must look at the evidence for: " + ", ".join(review) + " (review band).")
-        if payout["payout_eur"] > auto["max_payout_eur"]:
-            reasons.append(
-                f"Payout EUR {payout['payout_eur']:g} is above the EUR {auto['max_payout_eur']:g} auto-settle limit."
-            )
         approval = (
-            "AUTO"
-            if auto["enabled"] and not review and payout["payout_eur"] <= auto["max_payout_eur"]
+            "SENIOR_ADJUSTER"
+            if payout["payout_eur"] > rules["senior_approval_above_payout_eur"]
             else "ADJUSTER"
         )
         return {**result, "outcome": "PROPOSE_PAYMENT", "approval": approval, "payout": payout, "reasons": reasons}
@@ -640,17 +635,13 @@ class Desk:
                 claim["status"] = "AWAITING_CUSTOMER"
                 claim["evidence_requested"] = routed["evidence_requested"]
                 next_step = "Ask the customer for: " + "; ".join(routed["evidence_requested"])
-            elif outcome == "PROPOSE_PAYMENT" and proposal["approval"] == "AUTO":
-                ref = f"SIM-PAY-{self._next('payment'):04d}"
-                claim.update(status="SETTLED_AUTO", payout_eur=proposal["payout_eur"], payment_ref=ref)
-                self._event(claim, "ClaimShift", "SETTLED_AUTO", f"Simulated payment EUR {proposal['payout_eur']:g} ({ref}).")
-                next_step = (
-                    f"Settled automatically within the desk's limits. Tell the customer EUR {proposal['payout_eur']:g} "
-                    f"is on its way (simulated, {ref}) and post a one-line note in #claims-desk."
-                )
             else:
                 claim["status"] = "AWAITING_ADJUSTER"
-                adjusters = [p["name"] for p in self.policy["humans"]]
+                required = proposal.get("approval")
+                adjusters = [
+                    p["name"] for p in self.policy["humans"]
+                    if required != "SENIOR_ADJUSTER" or p["role"] == "claims lead"
+                ]
                 next_step = (
                     f"Post the case in #claims-desk for an adjuster ({' or '.join(adjusters)}) with the evidence, "
                     "the System One answers and the reasons, and ask for one decision."
@@ -696,6 +687,8 @@ class Desk:
                     if payout_eur < 0 or payout_eur > limit:
                         raise DeskError("BAD_AMOUNT", f"An approved payout must be between EUR 0 and EUR {limit:g}.")
                     amount = round(float(payout_eur), 2)
+                if amount > self.policy["desk_rules"]["senior_approval_above_payout_eur"] and person["role"] != "claims lead":
+                    raise DeskError("SENIOR_APPROVAL_REQUIRED", "A senior adjuster must approve this payout.")
 
             kind = None
             if agent_outcome == "ADJUSTER_REVIEW" and decision == "REQUEST_EVIDENCE":

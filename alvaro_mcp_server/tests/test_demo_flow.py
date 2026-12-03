@@ -2,12 +2,13 @@
 
 Story (matches Demo_Claims/ and Fleet_Agent/Learning_Loop.md):
   CLM-001 floor lamp, no photo, no receipt      -> REQUEST_EVIDENCE
-  CLM-002 table lamp, photo + receipt EUR 80     -> PROPOSE_PAYMENT EUR 60, settles on its own
-  CLM-003 cushion, leak stain, unclear timing    -> desk proposes payment, adjuster corrects to ADJUSTER_REVIEW
+  CLM-002 table lamp, photo + receipt EUR 80     -> PROPOSE_PAYMENT EUR 60, adjuster approves
+  CLM-003 linen cushion, water from above         -> desk proposes payment, adjuster corrects to ADJUSTER_REVIEW
   curator: HHC-01-L01 "water stain + unclear timing -> adjuster", backtest, human approval
-  CLM-004 cushion, radiator drip for weeks       -> ADJUSTER_REVIEW citing HHC-01-L01
+  CLM-004 wool rug, water from above              -> ADJUSTER_REVIEW citing HHC-01-L01
 """
 
+import copy
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -52,15 +53,39 @@ def error_of(call, *args, **kwargs) -> str:
     return info.value.code
 
 
-def test_case_b_lamp_settles_on_its_own(desk: Desk) -> None:
+def test_case_b_lamp_waits_for_adjuster(desk: Desk) -> None:
     desk.ask_system_one("CLM-002")
     routed = desk.route_claim("CLM-002")
     assert routed["outcome"] == "PROPOSE_PAYMENT"
-    assert routed["approval"] == "AUTO"
+    assert routed["approval"] == "ADJUSTER"
     assert routed["payout"]["payout_eur"] == 60
     result = desk.record_agent_decision("CLM-002", "PROPOSE_PAYMENT", "Policy", "Lamp, receipt EUR 80.")
-    assert result["status"] == "SETTLED_AUTO"
+    assert result["status"] == "AWAITING_ADJUSTER"
+    assert desk.get_claim("CLM-002")["claim"]["payout_eur"] is None
+    approved = desk.record_adjuster_decision("CLM-002", "Sara Lind", "APPROVE_PAYMENT", "Evidence and policy agree.")
+    assert approved["status"] == "SETTLED"
     assert desk.get_claim("CLM-002")["claim"]["payout_eur"] == 60
+
+
+def test_senior_adjuster_gate_for_eur_180_proposal(desk: Desk) -> None:
+    desk.ask_system_one("CLM-002")
+    checked = copy.deepcopy(desk._claim("CLM-002")["checks"])
+    opened = desk.open_claim(
+        "Demo Customer", "Espresso machine", "2026-12-01", "I dropped the machine yesterday.", 249,
+        [
+            {"kind": "damage_photo", "reference": "slack://espresso.png"},
+            {"kind": "receipt", "reference": "slack://espresso.pdf", "receipt_price_eur": 249},
+        ],
+    )
+    claim_id = opened["claim_id"]
+    desk._claim(claim_id)["checks"] = checked
+    routed = desk.route_claim(claim_id)
+    assert routed["payout"]["payout_eur"] == 180
+    assert routed["approval"] == "SENIOR_ADJUSTER"
+    desk.record_agent_decision(claim_id, "PROPOSE_PAYMENT", "Policy", "Simulated €180 proposal.")
+    assert error_of(desk.record_adjuster_decision, claim_id, "Sara Lind", "APPROVE_PAYMENT", "Looks covered") == "SENIOR_APPROVAL_REQUIRED"
+    approved = desk.record_adjuster_decision(claim_id, "Jonas Berg", "APPROVE_PAYMENT", "Looks covered")
+    assert approved["status"] == "SETTLED"
 
 
 def test_case_a_missing_photo_and_receipt(desk: Desk) -> None:
@@ -95,12 +120,13 @@ def test_learning_loop_c_then_d(desk: Desk, clock: Clock) -> None:
     desk.ask_system_one("CLM-004")
     before = desk.route_claim("CLM-004")
     assert before["outcome"] == "PROPOSE_PAYMENT" and before["approval"] == "ADJUSTER"
+    assert before["payout"]["payout_eur"] == 100
     assert "timing_unverified" not in desk.get_claim("CLM-004")["claim"]["checks"]
 
-    # C: the desk proposes payment (EUR 120, above the auto-settle limit, so it waits for a human).
+    # C: the desk proposes EUR 25, and every proposal waits for a human.
     desk.ask_system_one("CLM-003")
     routed = desk.route_claim("CLM-003")
-    assert routed["outcome"] == "PROPOSE_PAYMENT" and routed["payout"]["payout_eur"] == 120
+    assert routed["outcome"] == "PROPOSE_PAYMENT" and routed["payout"]["payout_eur"] == 25
     proposal = desk.record_agent_decision("CLM-003", "PROPOSE_PAYMENT", "Policy", "Stain, photo and receipt present.")
     assert proposal["status"] == "AWAITING_ADJUSTER"
 
@@ -194,7 +220,7 @@ def test_new_claim_without_model_output_goes_to_adjuster(desk: Desk) -> None:
 def test_metrics_from_history(desk: Desk) -> None:
     metrics = desk.desk_metrics()
     assert metrics["settled"] == 3
-    assert metrics["settled_without_adjuster"] == 2
+    assert metrics["settled_without_adjuster"] == 0
     assert metrics["simulated_paid_eur"] == 25 + 180 + 40
     assert metrics["corrections"] == 2
 

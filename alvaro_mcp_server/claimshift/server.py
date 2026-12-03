@@ -32,8 +32,8 @@ Typical order for a claim:
    each with a probability and a band (act / review / human). Optionally locate_damage.
 3. route_claim: code applies policy HHC-01 v1 and the approved lessons, and returns the
    outcome, the reasons and, for payments, the calculation.
-4. record_agent_decision: record the outcome. Small, confident payments settle on their own;
-   everything else waits for a named human.
+4. record_agent_decision: record the proposed outcome. Every payment waits for a named
+   human; payouts above EUR 150 need a senior adjuster.
 5. record_adjuster_decision when an adjuster answers in Slack. Disagreements become corrections.
 Learning loop: list_corrections -> propose_lesson (includes a backtest) -> a human approves
 with approve_lesson -> new routings use it. desk_metrics gives the outcome signals.
@@ -171,7 +171,7 @@ def route_claim(claim_id: str) -> dict[str, Any]:
 
 @mcp.tool(
     description="Record the desk's decision on a claim. The outcome must match route_claim, except that the agent may always "
-    "escalate to ADJUSTER_REVIEW. A confident payment under the auto-settle limit settles immediately (simulated)."
+    "escalate to ADJUSTER_REVIEW. Payment proposals always wait for human approval."
 )
 def record_agent_decision(claim_id: str, outcome: Outcome, role: Role, summary: str) -> dict[str, Any]:
     return _call(desk.record_agent_decision, claim_id, outcome, role, summary)

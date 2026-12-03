@@ -59,25 +59,25 @@
     },
     {
       "claim_id": "CLM-003",
-      "demo_case": "C: water stain from a leak. The desk proposes payment, the adjuster corrects it to review",
+      "demo_case": "Water from the flat above: Linen sofa cushion 50x50; proposal before lesson, adjuster review after HHC-01-L01",
       "policy_id": "HHC-01",
       "policy_version": "v1",
       "claimant": "Lukas Pedersen",
-      "item": "Decorative cushion",
-      "incident_date": "@now-7d",
+      "item": "Linen sofa cushion 50x50",
+      "incident_date": "2026-12-01",
       "reported_at": "@now-30m",
-      "claimed_amount_eur": 140,
+      "claimed_amount_eur": null,
       "status": "OPEN",
       "evidence": [
         {
           "kind": "description",
           "reference": "Slack intake message",
           "added_at": "@now-30m",
-          "text": "My decorative cushion was ruined by water from an upstairs leak. I'm not sure exactly when it started but I noticed the stain last week."
+          "text": "Tuesday night: Water from a burst pipe in the flat above soaked a linen sofa cushion."
         },
         {
           "kind": "damage_photo",
-          "reference": "Demo_Claims/CLM-003/water-stain-photo-placeholder.png",
+          "reference": "Demo_Claims/CLM-003/damage-photo.png",
           "added_at": "@now-30m"
         },
         {
@@ -86,34 +86,34 @@
           "added_at": "@now-30m",
           "receipt": {
             "receipt_id": "DEMO-RCPT-003",
-            "item": "Decorative cushions, velvet, set of 2",
-            "purchase_date": "2026-04-18",
-            "price_eur": 140
+            "item": "Linen sofa cushion 50x50",
+            "purchase_date": "2026-09-02",
+            "price_eur": 45.0
           }
         }
       ]
     },
     {
       "claim_id": "CLM-004",
-      "demo_case": "D: another leak stain. With lesson HHC-01-L01 active the desk sends it to an adjuster itself",
+      "demo_case": "Water from the flat above: Wool area rug 160x230; proposal before lesson, adjuster review after HHC-01-L01",
       "policy_id": "HHC-01",
       "policy_version": "v1",
       "claimant": "Nora Jensen",
-      "item": "Decorative cushion",
-      "incident_date": "@now-0d",
+      "item": "Wool area rug 160x230",
+      "incident_date": "2026-11-29",
       "reported_at": "@now-20m",
-      "claimed_amount_eur": 140,
+      "claimed_amount_eur": null,
       "status": "OPEN",
       "evidence": [
         {
           "kind": "description",
           "reference": "Slack intake message",
           "added_at": "@now-20m",
-          "text": "Another cushion like last time: brown water mark from a radiator drip upstairs. It's been leaking for a few weeks."
+          "text": "Sunday night: Water from the flat above came through the ceiling and soaked a wool rug."
         },
         {
           "kind": "damage_photo",
-          "reference": "Demo_Claims/CLM-004/water-stain-photo-placeholder.png",
+          "reference": "Demo_Claims/CLM-004/damage-photo.png",
           "added_at": "@now-20m"
         },
         {
@@ -122,9 +122,9 @@
           "added_at": "@now-20m",
           "receipt": {
             "receipt_id": "DEMO-RCPT-004",
-            "item": "Decorative cushions, velvet, set of 2",
-            "purchase_date": "2026-04-18",
-            "price_eur": 140
+            "item": "Wool area rug 160x230",
+            "purchase_date": "2026-05-18",
+            "price_eur": 120.0
           }
         }
       ]
@@ -138,7 +138,7 @@
       "incident_date": "2026-10-04",
       "reported_at": "2026-10-05T09:12:00Z",
       "claimed_amount_eur": 45,
-      "status": "SETTLED_AUTO",
+      "status": "SETTLED",
       "payout_eur": 25,
       "evidence": [
         {
@@ -198,7 +198,7 @@
           }
         },
         "agent_outcome": "PROPOSE_PAYMENT",
-        "human_first_action": null
+        "human_first_action": "APPROVE_PAYMENT"
       },
       "timeline": [
         {
@@ -219,6 +219,17 @@
           "actor": "ClaimShift",
           "event": "SETTLED_AUTO",
           "details": "Simulated payment EUR 25."
+        }
+      ],
+      "decisions": [
+        {
+          "at": "2026-10-05T09:12:00Z",
+          "adjuster": "Sara Lind",
+          "role": "adjuster",
+          "decision": "APPROVE_PAYMENT",
+          "reason": "Historical simulated approval",
+          "payout_eur": 25,
+          "agent_outcome": "PROPOSE_PAYMENT"
         }
       ]
     },
@@ -564,7 +575,7 @@
       "incident_date": "2026-11-02",
       "reported_at": "2026-11-03T08:00:00Z",
       "claimed_amount_eur": 60,
-      "status": "SETTLED_AUTO",
+      "status": "SETTLED",
       "payout_eur": 40,
       "evidence": [
         {
@@ -618,7 +629,7 @@
           }
         },
         "agent_outcome": "REQUEST_EVIDENCE",
-        "human_first_action": null
+        "human_first_action": "APPROVE_PAYMENT"
       },
       "timeline": [
         {
@@ -652,6 +663,17 @@
           "actor": "ClaimShift",
           "event": "SETTLED_AUTO",
           "details": "Simulated payment EUR 40."
+        }
+      ],
+      "decisions": [
+        {
+          "at": "2026-11-03T08:00:00Z",
+          "adjuster": "Sara Lind",
+          "role": "adjuster",
+          "decision": "APPROVE_PAYMENT",
+          "reason": "Historical simulated approval",
+          "payout_eur": 40,
+          "agent_outcome": "PROPOSE_PAYMENT"
         }
       ]
     },

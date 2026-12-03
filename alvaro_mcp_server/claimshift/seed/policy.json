@@ -35,9 +35,9 @@
       }
     },
     "auto_settle": {
-      "enabled": true,
-      "max_payout_eur": 100,
-      "conditions": "Every required check in the act band, no conflict, no exclusion signal, payout at or below the limit."
+      "enabled": false,
+      "max_payout_eur": 0,
+      "conditions": "Disabled in the integrated course demo: every payment proposal waits for a human adjuster."
     },
     "required_checks": [
       "photo_usable",
@@ -55,7 +55,8 @@
       "water_staining_visible",
       "timing_unverified"
     ],
-    "optional_checks_note": "Asked only when an active lesson depends on them. A lesson can teach the desk to ask a new question."
+    "optional_checks_note": "Asked only when an active lesson depends on them. A lesson can teach the desk to ask a new question.",
+    "senior_approval_above_payout_eur": 150
   },
   "humans": [
     {
