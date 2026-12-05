@@ -13,7 +13,12 @@ Deadline in the assignment brief: **Sunday 6 December 2026**. All claims, custom
 
 The source for both PDFs is [`scripts/build_pdfs.py`](scripts/build_pdfs.py). Rebuild with `python scripts/build_pdfs.py` after editing it; this needs ReportLab. The group design ZIP is rebuilt with `python scripts/build_fleet_zip.py`.
 
-## Live Fleet evidence still needed
+## Live Fleet evidence
+
+- **4 Dec, without the MCP server** (`RECORD:` fallback): 8 claims including the full learning loop, all as expected (`ClaimShift_Demo_Evidence.zip`, kept outside the repo).
+- **5 Dec, with the MCP server connected** (`https://claimshift-desk.onrender.com/mcp`): shared-record duplicate blocking (CLM-002, CLM-011) and a code-routed payment proposal (CLM-012, €70). See [`Demo_Evidence_MCP/RESULTS.md`](Demo_Evidence_MCP/RESULTS.md).
+
+### Original checklist
 
 The repository proves the **local** routing and replay, not a live Fleet integration. Before presenting, run at least one claim in the actual Slack `#claims-desk` channel and capture screenshots or a screen recording of:
 
@@ -31,7 +36,7 @@ The repository defines 11 typed System One checks and a `liquid_d1_system_one` t
 
 The final integrated project is on [`main`](https://github.com/pabloArce2/ClaimShift_Idea). It contains Filippos's expanded harness, Alvaro's extended MCP simulation, the canonical 22-claim engine, the PDFs and the generated demo photos. On GitHub, select `main`, then **Code → Download ZIP** to export the whole project. Alvaro's original [PR #1](https://github.com/pabloArce2/ClaimShift_Idea/pull/1) is included in the merge history; its server was moved to `alvaro_mcp_server/` to avoid a Windows filename collision with `mcp_server/`.
 
-See [BRANCH_AUDIT.md](BRANCH_AUDIT.md) for the integration choices and the remaining difference between the two runnable servers. The existing Render service still runs its pre-merge deployment until its branch/root directory is updated and redeployed.
+See [BRANCH_AUDIT.md](BRANCH_AUDIT.md) for the integration choices and the remaining difference between the two runnable servers. Both servers run on Render (free plan): the group's `mcp_server/` at `https://claimshift-desk.onrender.com/mcp` (Bearer token) and the extended server at `https://claimshift-mcp.onrender.com/mcp` (built from `main`, `alvaro_mcp_server/`).
 
 ## Local verification
 
