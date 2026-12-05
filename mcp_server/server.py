@@ -196,13 +196,120 @@ def claim_record_finalize(
 # --------------------------------------------------------------------------- rules tools
 
 
+CLAIM_FORMAT = """\
+'claim' must have exactly this shape (the System One answers go under "observations"):
+{
+  "claim_id": "CLM-012", "policy_version": "HHC-01 v1", "claimant": "<customer id>",
+  "incident": {"what": "...", "when": "...", "date": "YYYY-MM-DD"},
+  "stated_amount_eur": null,
+  "evidence": {"description": "PRESENT", "photo": "PRESENT", "receipt": "PRESENT"},
+  "visual_check_performed": true,
+  "receipt": {"receipt_id": "DEMO-RCPT-012", "merchant": "...", "item": "...", "purchase_date": "YYYY-MM-DD", "total_eur": 90.0},
+  "history": {"prior_claims_12m": 0, "receipt_id_seen_in": []},
+  "observations": {
+    "safety_or_injury": {"p_yes": 0.03},
+    "human_requested_or_complaint": {"p_yes": 0.02},
+    "claim_type": {"choice": "accidental_damage", "p": 0.95},
+    "photo_quality": {"score": 5, "p": 0.93},
+    "receipt_readable": {"p_yes": 0.98},
+    "visible_damage": {"p_yes": 0.96},
+    "damage_type": {"choice": "liquid_stain", "p": 0.92},
+    "item_matches_receipt": {"p_yes": 0.93},
+    "item_matches_description": {"p_yes": 0.94},
+    "water_source": {"choice": "spill_by_insured", "p": 0.93},
+    "onset": {"choice": "sudden_single_event", "p": 0.9}
+  }
+}
+Evidence values: PRESENT, MISSING, UNREADABLE or NOT_CHECKED.
+Answer formats: Noul checks take {"p_yes": <probability that the answer is yes, 0-1>};
+Choice checks take {"choice": <one option>, "p": <confidence 0-1>};
+Score checks take {"score": <integer>, "p": <confidence 0-1>}. Extra keys such as "answered_by" are ignored.
+Checks and options:
+  safety_or_injury (Noul), human_requested_or_complaint (Noul),
+  claim_type (Choice: accidental_damage, theft_or_burglary, fire_or_smoke, storm_or_flood, liability_to_others, other),
+  photo_quality (Score 1-5), receipt_readable (Noul), visible_damage (Noul),
+  damage_type (Choice: break_or_crack, tear_or_cut, liquid_stain, scorch_or_burn, other, none_visible),
+  item_matches_receipt (Noul), item_matches_description (Noul),
+  water_source (Choice: not_water, spill_by_insured, leak_from_building_or_neighbour, weather_or_flood, unknown),
+  onset (Choice: sudden_single_event, gradual_over_time, unclear).
+Leave out a check only when its inputs are missing (for example no photo). Use claim_record_search for
+history.receipt_id_seen_in and history.prior_claims_12m before routing."""
+
+_WRONG_KEYS = ("system_one", "checks", "answers", "system_one_answers")
+
+
+def _format_problem(claim: Any) -> dict | None:
+    """Catch the most common mistake: answers sent under another key or in another shape."""
+    if not isinstance(claim, dict):
+        return None
+    if not claim.get("observations"):
+        wrong = [k for k in _WRONG_KEYS if claim.get(k)]
+        if wrong:
+            return {
+                "error": f"System One answers were sent under {wrong}, but they must be under 'observations'. "
+                "Call again with the format below. Nothing was routed.",
+                "route": None,
+                "expected_format": CLAIM_FORMAT,
+            }
+        return None
+    bad = [k for k, v in claim["observations"].items()
+           if isinstance(v, dict) and not ({"p_yes", "choice", "score"} & set(v))]
+    if bad:
+        return {
+            "error": f"These answers do not use p_yes / choice / score: {sorted(bad)}. Call again with the format "
+            "below. Nothing was routed.",
+            "route": None,
+            "expected_format": CLAIM_FORMAT,
+        }
+    return None
+
+
 @mcp.tool()
 def hhc01_route(claim: dict, active_lessons: list[str] | None = None) -> dict:
-    """Route a claim with the HHC-01 v1 rules: facts + System One answers + active lessons → one route.
+    """Route a claim with the HHC-01 v1 rules: intake facts + System One answers + active lesson IDs -> exactly
+    one route, with reasons, basis, payout, approval level, handoff details and ready-to-post Slack text.
 
-    'claim' has the shape of the 'claim' object in Demo_Claims/CLM-*/claim.json (see tools.json ClaimFacts).
-    Returns the route, reasons, basis, payout, approval level, handoff details and ready-to-post Slack text.
+    'claim' must have exactly this shape (the System One answers go under "observations"):
+    {
+      "claim_id": "CLM-012", "policy_version": "HHC-01 v1", "claimant": "<customer id>",
+      "incident": {"what": "...", "when": "...", "date": "YYYY-MM-DD"},
+      "stated_amount_eur": null,
+      "evidence": {"description": "PRESENT", "photo": "PRESENT", "receipt": "PRESENT"},
+      "visual_check_performed": true,
+      "receipt": {"receipt_id": "DEMO-RCPT-012", "merchant": "...", "item": "...", "purchase_date": "YYYY-MM-DD", "total_eur": 90.0},
+      "history": {"prior_claims_12m": 0, "receipt_id_seen_in": []},
+      "observations": {
+        "safety_or_injury": {"p_yes": 0.03},
+        "human_requested_or_complaint": {"p_yes": 0.02},
+        "claim_type": {"choice": "accidental_damage", "p": 0.95},
+        "photo_quality": {"score": 5, "p": 0.93},
+        "receipt_readable": {"p_yes": 0.98},
+        "visible_damage": {"p_yes": 0.96},
+        "damage_type": {"choice": "liquid_stain", "p": 0.92},
+        "item_matches_receipt": {"p_yes": 0.93},
+        "item_matches_description": {"p_yes": 0.94},
+        "water_source": {"choice": "spill_by_insured", "p": 0.93},
+        "onset": {"choice": "sudden_single_event", "p": 0.9}
+      }
+    }
+    Evidence values: PRESENT, MISSING, UNREADABLE or NOT_CHECKED.
+    Answer formats: Noul checks take {"p_yes": <probability that the answer is yes, 0-1>};
+    Choice checks take {"choice": <one option>, "p": <confidence 0-1>};
+    Score checks take {"score": <integer>, "p": <confidence 0-1>}. Extra keys such as "answered_by" are ignored.
+    Checks and options:
+      safety_or_injury (Noul), human_requested_or_complaint (Noul),
+      claim_type (Choice: accidental_damage, theft_or_burglary, fire_or_smoke, storm_or_flood, liability_to_others, other),
+      photo_quality (Score 1-5), receipt_readable (Noul), visible_damage (Noul),
+      damage_type (Choice: break_or_crack, tear_or_cut, liquid_stain, scorch_or_burn, other, none_visible),
+      item_matches_receipt (Noul), item_matches_description (Noul),
+      water_source (Choice: not_water, spill_by_insured, leak_from_building_or_neighbour, weather_or_flood, unknown),
+      onset (Choice: sudden_single_event, gradual_over_time, unclear).
+    Leave out a check only when its inputs are missing (for example no photo). Use claim_record_search for
+    history.receipt_id_seen_in and history.prior_claims_12m before routing.
     """
+    problem = _format_problem(claim)
+    if problem:
+        return problem
     try:
         decision = evaluate(claim, active_lessons or [])
     except ClaimError as exc:
@@ -213,8 +320,15 @@ def hhc01_route(claim: dict, active_lessons: list[str] | None = None) -> dict:
 
 @mcp.tool()
 def independent_check(claim: dict, decision: dict, active_lessons: list[str] | None = None, slack_text: str | None = None) -> dict:
-    """Second-pass check of a proposed decision: route and reasons, the €500 stop, payout formula,
-    approval tier, lesson citations and neutral language. Post only on PASS."""
+    """Second-pass check of a proposed decision: route and reasons, the EUR 500 stop, payout formula, approval tier,
+    lesson citations and neutral language. Post only on PASS. Pass the same 'claim' you passed to hhc01_route
+    (same format: System One answers under "observations" as {"p_yes": ...}, {"choice": ..., "p": ...} or
+    {"score": ..., "p": ...}) and the hhc01_route result as 'decision'.
+    """
+    problem = _format_problem(claim)
+    if problem:
+        return {"check_status": "FAIL", "failed_checks": [problem["error"]], "slack_ready": False,
+                "expected_format": CLAIM_FORMAT}
     try:
         return run_check(claim, decision, active_lessons or [], text=slack_text)
     except ClaimError as exc:
