@@ -14,7 +14,7 @@
       "policy_version_default": "HHC-01 v1",
       "simulated_payments_only": true,
       "llm_model_config": {
-        "modelId": "langchain:fast"
+        "modelId": "langchain:default"
       },
       "model_note": "Use a vision-capable tier (Pro) for claim runs; Fast is enough for the scheduled digest.",
       "triggers_paused": false
@@ -137,7 +137,7 @@
   ],
   "memory": {
     "auto_loaded": "AGENTS.md, including its Active lessons index",
-    "read_on_demand": ["skills/*/SKILL.md and their resource files", "lessons/HHC-01-active.md"],
+    "read_on_demand": ["skills/*/SKILL.md and their resource files", "skills/hhc01-claim-review/HHC-01-active.md"],
     "memory_edit_approval": "Ask (Fleet default). Keep it on: activating a lesson then needs APPROVE_LESSON plus the memory-edit approval.",
     "scheduled_runs_write_memory": false,
     "lesson_regression_set": ["CLM-002", "CLM-003", "CLM-004", "CLM-012", "CLM-014"]

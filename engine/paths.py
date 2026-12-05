@@ -9,7 +9,7 @@ CONFIG = FLEET / "config.json"
 AGENTS = FLEET / "AGENTS.md"
 TOOLS = FLEET / "tools.json"
 SKILLS = FLEET / "skills"
-LESSONS = FLEET / "lessons" / "HHC-01-active.md"
+LESSONS = SKILLS / "hhc01-claim-review" / "HHC-01-active.md"
 CHECK_FILES = (
     SKILLS / "escalation-gate" / "stop_checks.json",
     SKILLS / "evidence-inspector" / "system_one_checks.json",

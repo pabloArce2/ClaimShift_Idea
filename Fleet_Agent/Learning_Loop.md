@@ -39,7 +39,7 @@ The nightly curator only *drafts* in Slack. Fleet's docs warn that a scheduled r
 |---|---|---|
 | Raw record | Claim records (`claim_record_*` or `RECORD:` blocks in Slack) | On demand |
 | Candidate notes | `lesson_candidate` entries on each corrected claim | By the curator |
-| Lesson details | `lessons/HHC-01-active.md` (trigger, instruction, scope, source) | When routing |
+| Lesson details | `skills/hhc01-claim-review/HHC-01-active.md` (trigger, instruction, scope, source) | When routing |
 | Small index | *Active lessons* section of `AGENTS.md` | **Every run** (Fleet inserts AGENTS.md into the system prompt) |
 
 ## Demo script

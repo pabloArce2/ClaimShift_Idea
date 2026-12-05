@@ -10,7 +10,7 @@ This policy exists only for the ClaimShift course demonstration. It is not a rea
 ## Before routing
 
 1. Confirm `escalation-gate` let the claim through at G1 and G2. If a stop fired, you should not be here.
-2. Read the **Active lessons** section of `AGENTS.md`, and the details of each listed lesson in `lessons/HHC-01-active.md`. Only listed lessons apply. A lesson that is `PENDING` or `REJECTED` in the file does **not** apply.
+2. Read the **Active lessons** section of `AGENTS.md`, and the details of each listed lesson in `skills/hhc01-claim-review/HHC-01-active.md`. Only listed lessons apply. A lesson that is `PENDING` or `REJECTED` in the file does **not** apply.
 3. If the `hhc01_route` tool is connected, call it with the intake facts, the evidence matrix, the receipt fields, the history and the check answers, plus the active lesson IDs, and use its route. If your own reading disagrees, post both and route ADJUSTER_REVIEW.
 
 ## Coverage

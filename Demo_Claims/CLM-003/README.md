@@ -25,7 +25,7 @@
 
 ## Demo script
 
-1. Check that HHC-01-L01 is `PENDING` in `lessons/HHC-01-active.md` and that the Active lessons index in `AGENTS.md` is empty.
+1. Check that HHC-01-L01 is `PENDING` in `skills/hhc01-claim-review/HHC-01-active.md` and that the Active lessons index in `AGENTS.md` is empty.
 2. Post the message with the photo and receipt. Expected: `PROPOSE_PAYMENT` €25.00 (the base policy has no rule about leaks).
 3. As the adjuster, reply in the thread: `CORRECTION CLM-003 ADJUSTER_REVIEW Water that came from another flat needs an adjuster: the photo shows a stain, not when or how quickly the water arrived, and the upstairs owner's or the building's insurer may be liable first. Payout not calculated.`
 4. ClaimShift records the correction next to its proposal and adds a `lesson_candidate` (confirmed: true).

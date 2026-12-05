@@ -30,7 +30,7 @@ flowchart LR
 
 | Path | What it is |
 |---|---|
-| [`Fleet_Agent/`](Fleet_Agent/) | **The agentic design (hand-in):** [`AGENTS.md`](Fleet_Agent/AGENTS.md), [`config.json`](Fleet_Agent/config.json), [`tools.json`](Fleet_Agent/tools.json), seven skills in [`skills/`](Fleet_Agent/skills/) (each with its `SKILL.md`), [`lessons/`](Fleet_Agent/lessons/HHC-01-active.md), [`DEMO_POLICY.md`](Fleet_Agent/DEMO_POLICY.md), [`Learning_Loop.md`](Fleet_Agent/Learning_Loop.md) |
+| [`Fleet_Agent/`](Fleet_Agent/) | **The agentic design (hand-in):** [`AGENTS.md`](Fleet_Agent/AGENTS.md), [`config.json`](Fleet_Agent/config.json), [`tools.json`](Fleet_Agent/tools.json), seven skills in [`skills/`](Fleet_Agent/skills/) (each with its `SKILL.md`), [`lessons`](Fleet_Agent/skills/hhc01-claim-review/HHC-01-active.md), [`DEMO_POLICY.md`](Fleet_Agent/DEMO_POLICY.md), [`Learning_Loop.md`](Fleet_Agent/Learning_Loop.md) |
 | [`ClaimShift_Fleet.zip`](ClaimShift_Fleet.zip) | `Fleet_Agent/` zipped for submission (rebuild: `python3 scripts/build_fleet_zip.py`) |
 | [`Demo_Claims/`](Demo_Claims/README.md) | 22 fictional test claims: Slack message, files, typed check answers, expected route and reference output |
 | [`engine/`](engine/) | The routing rules as plain Python (standard library only): the executable spec of AGENTS.md |
@@ -55,7 +55,7 @@ After editing a `claim.json`: `python3 -m engine docs`. After editing anything i
 ## Set it up in LangSmith Fleet
 
 1. **Create the agent** `ClaimShift` and paste [`AGENTS.md`](Fleet_Agent/AGENTS.md) as its instructions. Choose a vision-capable model.
-2. **Skills:** add each folder in [`Fleet_Agent/skills/`](Fleet_Agent/skills/) as a skill, including its resource files (`stop_checks.json`, `system_one_checks.json`). Add [`lessons/HHC-01-active.md`](Fleet_Agent/lessons/HHC-01-active.md) to the agent's memory files.
+2. **Skills:** add each folder in [`Fleet_Agent/skills/`](Fleet_Agent/skills/) as a skill, including its resource files (`stop_checks.json`, `system_one_checks.json`). The lessons file [`HHC-01-active.md`](Fleet_Agent/skills/hhc01-claim-review/HHC-01-active.md) travels inside the hhc01-claim-review skill.
 3. **Channel:** Channels drawer → Slack → `/invite @ClaimShift` in `#claims-desk`. Mentions and DMs start runs; replies go in the thread.
 4. **Schedules (UTC):** 22:00 daily (claims-curator); 07:00 weekdays (desk-digest); 10:00, 13:00 and 16:00 weekdays (watchdog). Use the prompts in [`config.json`](Fleet_Agent/config.json).
 5. **Tools (Connections drawer):** the Slack tools, including *Write Private Message* for paging. Optionally add the ClaimShift MCP server ([setup](mcp_server/README.md)) and set `claim_record_finalize` to **Ask**.

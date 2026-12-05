@@ -1,46 +1,60 @@
 {
-  "_comment": "Design spec for ClaimShift's tools. Fleet keeps its own tools.json when you add connections in the Connections drawer; use this file as the list to add and the approval mode to set for each tool (Auto or Ask). Slack tools come from Fleet's built-in MCP server; claim_record_*, hhc01_route and independent_check come from the ClaimShift MCP server in mcp_server/ (add it with + Add custom MCP, Static Headers: Authorization: Bearer <token>).",
+  "_comment": "Design spec for ClaimShift's tools. Fleet keeps its own tools.json when you add connections in the Connections drawer; use this file as the list to add and the approval mode to set for each tool (Auto or Ask). Slack tools come from Fleet's built-in MCP server (EU region URL, as in the team's earlier Fleet export; use https://tools.langchain.com for a US workspace); claim_record_*, hhc01_route and independent_check come from the ClaimShift MCP server in mcp_server/ (add it with + Add custom MCP, Static Headers: Authorization: Bearer <token>).",
   "tools": [
     {
       "name": "slack_send_channel_message",
-      "mcp_server_url": "https://tools.langchain.com",
+      "mcp_server_url": "https://eu.tools.langchain.com",
       "mcp_server_name": "Fleet",
       "display_name": "slack_send_channel_message",
       "approval_mode": "auto",
-      "used_by": ["desk-digest", "claims-curator"]
+      "used_by": [
+        "desk-digest",
+        "claims-curator"
+      ]
     },
     {
       "name": "slack_reply_to_message",
-      "mcp_server_url": "https://tools.langchain.com",
+      "mcp_server_url": "https://eu.tools.langchain.com",
       "mcp_server_name": "Fleet",
       "display_name": "slack_reply_to_message",
       "approval_mode": "auto",
-      "used_by": ["all claim skills: replies in the claim thread"]
+      "used_by": [
+        "all claim skills: replies in the claim thread"
+      ]
     },
     {
       "name": "slack_write_private_message",
-      "mcp_server_url": "https://tools.langchain.com",
+      "mcp_server_url": "https://eu.tools.langchain.com",
       "mcp_server_name": "Fleet",
       "display_name": "slack_write_private_message",
       "approval_mode": "auto",
-      "used_by": ["escalation-gate (page @claims-oncall)", "desk-digest (watchdog)"],
+      "used_by": [
+        "escalation-gate (page @claims-oncall)",
+        "desk-digest (watchdog)"
+      ],
       "note": "Listed in Fleet's Slack docs as 'Write Private Message'. Check the exact tool name in the Connections drawer. Keep it on Auto: a handoff page must not wait for approval."
     },
     {
       "name": "slack_read_channel_history",
-      "mcp_server_url": "https://tools.langchain.com",
+      "mcp_server_url": "https://eu.tools.langchain.com",
       "mcp_server_name": "Fleet",
       "display_name": "slack_read_channel_history",
       "approval_mode": "auto",
-      "used_by": ["claims-curator", "desk-digest"]
+      "used_by": [
+        "claims-curator",
+        "desk-digest"
+      ]
     },
     {
       "name": "slack_read_thread_messages",
-      "mcp_server_url": "https://tools.langchain.com",
+      "mcp_server_url": "https://eu.tools.langchain.com",
       "mcp_server_name": "Fleet",
       "display_name": "slack_read_thread_messages",
       "approval_mode": "auto",
-      "used_by": ["claim-intake (follow-ups)", "claims-curator (corrections)"]
+      "used_by": [
+        "claim-intake (follow-ups)",
+        "claims-curator (corrections)"
+      ]
     },
     {
       "name": "claim_record_get",
@@ -52,8 +66,15 @@
       "description": "Read one claim's shared record (system of record): every dated entry, the claimant and the receipt IDs seen.",
       "input_schema": {
         "type": "object",
-        "properties": {"claim_id": {"type": "string", "pattern": "^CLM-\\d{3,}$"}},
-        "required": ["claim_id"]
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "pattern": "^CLM-\\d{3,}$"
+          }
+        },
+        "required": [
+          "claim_id"
+        ]
       },
       "output": "{found, claim_id, claimant, receipt_ids, entries: [{seq, at, entry_type, author, data}]}"
     },
@@ -68,12 +89,38 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "claim_id": {"type": "string", "pattern": "^CLM-\\d{3,}$"},
-          "entry_type": {"type": "string", "enum": ["submission", "intake", "observations", "proposal", "handoff", "adjuster_decision", "correction", "lesson_event"]},
-          "data": {"type": "object", "description": "Entry payload. Include 'claimant' and 'receipt.receipt_id' when known so search can find them."},
-          "author": {"type": "string", "description": "ClaimShift, or the Slack handle of the person"}
+          "claim_id": {
+            "type": "string",
+            "pattern": "^CLM-\\d{3,}$"
+          },
+          "entry_type": {
+            "type": "string",
+            "enum": [
+              "submission",
+              "intake",
+              "observations",
+              "proposal",
+              "handoff",
+              "adjuster_decision",
+              "correction",
+              "lesson_event"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "description": "Entry payload. Include 'claimant' and 'receipt.receipt_id' when known so search can find them."
+          },
+          "author": {
+            "type": "string",
+            "description": "ClaimShift, or the Slack handle of the person"
+          }
         },
-        "required": ["claim_id", "entry_type", "data", "author"]
+        "required": [
+          "claim_id",
+          "entry_type",
+          "data",
+          "author"
+        ]
       },
       "output": "{claim_id, seq, at, entry_type}"
     },
@@ -88,9 +135,17 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "receipt_id": {"type": "string"},
-          "claimant": {"type": "string"},
-          "within_days": {"type": "integer", "minimum": 1, "default": 365}
+          "receipt_id": {
+            "type": "string"
+          },
+          "claimant": {
+            "type": "string"
+          },
+          "within_days": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 365
+          }
         }
       },
       "output": "{matches: [{claim_id, claimant, receipt_ids, first_at, last_at}], claim_ids}"
@@ -106,13 +161,39 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "claim_id": {"type": "string", "pattern": "^CLM-\\d{3,}$"},
-          "final_status": {"type": "string", "enum": ["SIMULATED_PAYMENT", "NO_PAYMENT", "REFERRED", "WITHDRAWN"]},
-          "amount_eur": {"type": ["number", "null"], "minimum": 0},
-          "decided_by": {"type": "string", "description": "Slack handle of the adjuster who decided"},
-          "note": {"type": "string"}
+          "claim_id": {
+            "type": "string",
+            "pattern": "^CLM-\\d{3,}$"
+          },
+          "final_status": {
+            "type": "string",
+            "enum": [
+              "SIMULATED_PAYMENT",
+              "NO_PAYMENT",
+              "REFERRED",
+              "WITHDRAWN"
+            ]
+          },
+          "amount_eur": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "decided_by": {
+            "type": "string",
+            "description": "Slack handle of the adjuster who decided"
+          },
+          "note": {
+            "type": "string"
+          }
         },
-        "required": ["claim_id", "final_status", "decided_by"]
+        "required": [
+          "claim_id",
+          "final_status",
+          "decided_by"
+        ]
       },
       "output": "{claim_id, seq, at, entry_type: final}"
     },
@@ -127,10 +208,21 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "claim": {"$ref": "#/schemas/ClaimFacts"},
-          "active_lessons": {"type": "array", "items": {"type": "string", "pattern": "^HHC-\\d{2}-L\\d{2}$"}, "description": "IDs listed under Active lessons in AGENTS.md"}
+          "claim": {
+            "$ref": "#/schemas/ClaimFacts"
+          },
+          "active_lessons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^HHC-\\d{2}-L\\d{2}$"
+            },
+            "description": "IDs listed under Active lessons in AGENTS.md"
+          }
         },
-        "required": ["claim"]
+        "required": [
+          "claim"
+        ]
       },
       "output": "{route, reasons, basis, also_missing, payout_eur, approval, lessons_applied, stopped_at, handoff, customer_message, next_step, slack_text}"
     },
@@ -145,12 +237,28 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "claim": {"$ref": "#/schemas/ClaimFacts"},
-          "decision": {"type": "object", "description": "route, reasons, payout_eur, approval, handoff"},
-          "active_lessons": {"type": "array", "items": {"type": "string"}},
-          "slack_text": {"type": "string", "description": "The message about to be posted, for the neutral-language check"}
+          "claim": {
+            "$ref": "#/schemas/ClaimFacts"
+          },
+          "decision": {
+            "type": "object",
+            "description": "route, reasons, payout_eur, approval, handoff"
+          },
+          "active_lessons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "slack_text": {
+            "type": "string",
+            "description": "The message about to be posted, for the neutral-language check"
+          }
         },
-        "required": ["claim", "decision"]
+        "required": [
+          "claim",
+          "decision"
+        ]
       },
       "output": "{check_status: PASS|FAIL, failed_checks, slack_ready}"
     },
@@ -163,15 +271,49 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "check_id": {"type": "string"},
-          "state": {"type": "object", "description": "The inputs listed in the check's 'state' (text, VLM observations, receipt fields)"},
-          "type": {"type": "string", "enum": ["Noul", "Choice", "Score"]},
-          "instructions": {"type": "string"},
-          "criteria": {"type": "string"},
-          "choices": {"type": "array", "items": {"type": "string"}, "maxItems": 255},
-          "scale": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}
+          "check_id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "object",
+            "description": "The inputs listed in the check's 'state' (text, VLM observations, receipt fields)"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "Noul",
+              "Choice",
+              "Score"
+            ]
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 255
+          },
+          "scale": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
         },
-        "required": ["check_id", "state", "type", "instructions"]
+        "required": [
+          "check_id",
+          "state",
+          "type",
+          "instructions"
+        ]
       },
       "output": "Noul: {p_yes} · Choice: {choice, p} · Score: {score, p}"
     },
@@ -184,10 +326,18 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "image": {"type": "string", "description": "Slack file ID or URL"},
-          "item_hint": {"type": "string", "description": "The item named at intake"}
+          "image": {
+            "type": "string",
+            "description": "Slack file ID or URL"
+          },
+          "item_hint": {
+            "type": "string",
+            "description": "The item named at intake"
+          }
         },
-        "required": ["image"]
+        "required": [
+          "image"
+        ]
       },
       "output": "{usable, item_label, damage_regions: [{label, bbox: [x1, y1, x2, y2]}], visible_text}"
     },
@@ -199,8 +349,15 @@
       "description": "Structured fields from a receipt PDF or image.",
       "input_schema": {
         "type": "object",
-        "properties": {"file": {"type": "string", "description": "Slack file ID or URL"}},
-        "required": ["file"]
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Slack file ID or URL"
+          }
+        },
+        "required": [
+          "file"
+        ]
       },
       "output": "{receipt_id, merchant, purchase_date, line_items: [{description, amount_eur}], total_eur, currency}"
     }
@@ -210,39 +367,116 @@
       "type": "object",
       "description": "What ClaimShift knows about a claim after intake and inspection. Same shape as the 'claim' object in Demo_Claims/CLM-*/claim.json.",
       "properties": {
-        "claim_id": {"type": "string"},
-        "policy_version": {"type": ["string", "null"]},
-        "claimant": {"type": "string"},
+        "claim_id": {
+          "type": "string"
+        },
+        "policy_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "claimant": {
+          "type": "string"
+        },
         "incident": {
           "type": "object",
-          "properties": {"what": {"type": "string"}, "when": {"type": "string"}, "date": {"type": ["string", "null"], "format": "date"}}
+          "properties": {
+            "what": {
+              "type": "string"
+            },
+            "when": {
+              "type": "string"
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          }
         },
-        "stated_amount_eur": {"type": ["number", "null"]},
+        "stated_amount_eur": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
         "evidence": {
           "type": "object",
           "properties": {
-            "description": {"enum": ["PRESENT", "MISSING", "UNREADABLE", "NOT_CHECKED"]},
-            "photo": {"enum": ["PRESENT", "MISSING", "UNREADABLE", "NOT_CHECKED"]},
-            "receipt": {"enum": ["PRESENT", "MISSING", "UNREADABLE", "NOT_CHECKED"]}
+            "description": {
+              "enum": [
+                "PRESENT",
+                "MISSING",
+                "UNREADABLE",
+                "NOT_CHECKED"
+              ]
+            },
+            "photo": {
+              "enum": [
+                "PRESENT",
+                "MISSING",
+                "UNREADABLE",
+                "NOT_CHECKED"
+              ]
+            },
+            "receipt": {
+              "enum": [
+                "PRESENT",
+                "MISSING",
+                "UNREADABLE",
+                "NOT_CHECKED"
+              ]
+            }
           },
-          "required": ["description", "photo", "receipt"]
+          "required": [
+            "description",
+            "photo",
+            "receipt"
+          ]
         },
-        "visual_check_performed": {"type": "boolean"},
+        "visual_check_performed": {
+          "type": "boolean"
+        },
         "receipt": {
-          "type": ["object", "null"],
+          "type": [
+            "object",
+            "null"
+          ],
           "properties": {
-            "receipt_id": {"type": "string"},
-            "merchant": {"type": "string"},
-            "item": {"type": "string"},
-            "purchase_date": {"type": "string", "format": "date"},
-            "total_eur": {"type": "number"}
+            "receipt_id": {
+              "type": "string"
+            },
+            "merchant": {
+              "type": "string"
+            },
+            "item": {
+              "type": "string"
+            },
+            "purchase_date": {
+              "type": "string",
+              "format": "date"
+            },
+            "total_eur": {
+              "type": "number"
+            }
           }
         },
         "history": {
           "type": "object",
           "properties": {
-            "prior_claims_12m": {"type": "integer", "minimum": 0},
-            "receipt_id_seen_in": {"type": "array", "items": {"type": "string"}}
+            "prior_claims_12m": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "receipt_id_seen_in": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         },
         "observations": {
@@ -250,11 +484,17 @@
           "description": "check_id → typed answer: Noul {p_yes}, Choice {choice, p}, Score {score, p}"
         }
       },
-      "required": ["claim_id", "evidence"]
+      "required": [
+        "claim_id",
+        "evidence"
+      ]
     }
   },
   "interrupt_config": {
-    "_comment": "Fleet sets approval per tool in the Connections drawer (Auto or Ask). These are the gates the design relies on.",
+    "https://YOUR-CLAIMSHIFT-HOST/mcp::claim_record_finalize::ClaimShift": true
+  },
+  "_approval_gates": {
+    "_comment": "Gates the design relies on. Fleet stores tool approvals in interrupt_config as '<server url>::<tool>::<server name>': true.",
     "claim_record_finalize": "ask",
     "memory_edits": "ask (Knowledge drawer: keep 'Update memory and instructions' on Ask)",
     "before_external_payment": true,

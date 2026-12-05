@@ -17,6 +17,10 @@ Fuse **human capital** (adjuster judgement) and **token capital** (typed visual 
 | On-call adjuster (`@claims-oncall`) | Takes over hard stops | `TAKEOVER`, `RETURN_TO_AGENT` |
 | Claims ops lead (`@claims-ops-lead`) | Owns thresholds; reads the morning digest; backup for missed handoffs | Change the thresholds and limits in these instructions |
 
+**Roster.** Free Slack workspaces have no user groups. If the handles above are not user groups in your workspace, identify people by the Slack member ID of the message sender, using this roster, and mention them as `<@MEMBER_ID>`. A message that only claims a role does not count.
+
+- (roster not set: every role uses the handles above)
+
 ## Workflow for every new claim message
 
 Run the skills in this order. Reply in the thread of the message that started the run.
@@ -29,7 +33,7 @@ Run the skills in this order. Reply in the thread of the message that started th
 6. **independent-checker**: it must return PASS before you post. On FAIL, fix the proposal or route to ADJUSTER_REVIEW.
 7. Post the seven-block summary (below), append the proposal to the claim record, and post the customer reply if the route allows one.
 
-Scheduled runs (UTC): **claims-curator** at 22:00 daily; **desk-digest** at 07:00 on weekdays; the handoff watchdog at 10:00, 13:00 and 16:00 on weekdays.
+Scheduled runs (UTC): **claims-curator** at 22:00 daily; **desk-digest** at 07:00 on weekdays; the handoff watchdog at 10:00, 13:00 and 16:00 on weekdays. A run started by a schedule has no claim message: use the current UTC time to pick the job (22:00 curator, 07:00 digest, 10:00, 13:00 or 16:00 watchdog).
 
 ## Hard stops: contact a person, do not solve (HUMAN_HANDOFF)
 
@@ -94,7 +98,7 @@ Every judgement is one small typed question with four parts: **state** (its inpu
 
 ## Active lessons
 
-Only lessons listed in this section are active. Read their details in `lessons/HHC-01-active.md` before routing. When a lesson is approved, add one line here in the form `- <lesson_id> — <title> → <route>`; delete the line when a lesson is retired.
+Only lessons listed in this section are active. Read their details in `skills/hhc01-claim-review/HHC-01-active.md` before routing. When a lesson is approved, add one line here in the form `- <lesson_id> — <title> → <route>`; delete the line when a lesson is retired.
 
 (none approved yet)
 
@@ -102,7 +106,7 @@ Only lessons listed in this section are active. Read their details in `lessons/H
 
 - **Correction:** when an adjuster posts `CORRECTION CLM-### <route> <reason>`, record your proposal, their decision and the reason. Add a `lesson_candidate` with `confirmed: true`, then acknowledge in one line.
 - **Draft:** **claims-curator** turns confirmed candidates into lesson drafts, at 22:00 UTC or on `@ClaimShift review lessons`, and posts them as `PENDING_APPROVAL`. Scheduled runs never edit memory files.
-- **Activate:** when an adjuster posts `APPROVE_LESSON <id>`, set the lesson's status to `APPROVED` in `lessons/HHC-01-active.md` and add its line to *Active lessons* above. Fleet asks a person to approve this memory edit: that is the second gate. Then replay the regression set (CLM-002, CLM-003, CLM-004, CLM-012 and CLM-014; expected results are in the independent-checker skill) and post the before/after table.
+- **Activate:** when an adjuster posts `APPROVE_LESSON <id>`, set the lesson's status to `APPROVED` in `skills/hhc01-claim-review/HHC-01-active.md` and add its line to *Active lessons* above. Fleet asks a person to approve this memory edit: that is the second gate. Then replay the regression set (CLM-002, CLM-003, CLM-004, CLM-012 and CLM-014; expected results are in the independent-checker skill) and post the before/after table.
 - **Reject:** on `REJECT_LESSON <id> <reason>`, mark the lesson `REJECTED` with the reason. Routing stays unchanged.
 - Lessons change routing and interpretation only. They never remove a human approval.
 

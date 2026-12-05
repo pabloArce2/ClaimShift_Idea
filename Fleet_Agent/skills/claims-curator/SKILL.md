@@ -29,7 +29,7 @@ Do not change any routing yet.
 1. Read every `lesson_candidate` with `confirmed: true` and `status: CANDIDATE` (`claim_record_search`, or the `#claims-desk` history).
 2. Group candidates that share the same error: same wrong route, same check answers, same policy clause.
 3. Write the **narrowest** trigger that separates the corrected claims from claims that were right. Express it in check answers (the System One vocabulary), not free text.
-4. Draft the lesson in the format of `lessons/HHC-01-active.md`:
+4. Draft the lesson in the format of `skills/hhc01-claim-review/HHC-01-active.md`:
    - `lesson_id` (next free `HHC-01-L##`), `title`, `status: PENDING`
    - `trigger_pattern`: check answers only
    - `instruction_change`: the route and reason to use
@@ -42,7 +42,7 @@ Do not change any routing yet.
 ## 3. Activate (interactive run, on `APPROVE_LESSON <id>`)
 
 1. Check that the approver is an adjuster, not ClaimShift itself.
-2. In `lessons/HHC-01-active.md`, set the lesson's `status` to `APPROVED` and fill in `approved_by` and `approved_at`.
+2. In `skills/hhc01-claim-review/HHC-01-active.md`, set the lesson's `status` to `APPROVED` and fill in `approved_by` and `approved_at`.
 3. In `AGENTS.md`, under **Active lessons**, replace "(none approved yet)" with one line, or add a line: `- HHC-01-L01 — Water from a leak elsewhere needs an adjuster → ADJUSTER_REVIEW`.
 4. Fleet asks a person to approve these memory edits. That is the second human gate; wait for it.
 5. Append a `lesson_event` (`activated`, approver, time) to each source claim's record.

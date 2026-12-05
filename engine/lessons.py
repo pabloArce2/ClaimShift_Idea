@@ -1,6 +1,6 @@
 """Approved lessons: compiled triggers plus parsers for the two places a lesson's state lives.
 
-* ``Fleet_Agent/lessons/HHC-01-active.md`` holds every lesson with its ``status``.
+* ``Fleet_Agent/skills/hhc01-claim-review/HHC-01-active.md`` holds every lesson with its ``status``.
 * ``Fleet_Agent/AGENTS.md`` holds the *Active lessons* index that Fleet loads on every run.
 
 A lesson is active only when it is APPROVED in the lessons file *and* listed in the index;
