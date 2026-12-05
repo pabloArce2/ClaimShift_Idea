@@ -48,6 +48,8 @@ python3 -m engine show CLM-005            # the Slack message ClaimShift should 
 python3 -m engine replay                  # the learning-loop before/after table
 ```
 
+**Real System One answers:** `LIQUID_API_KEY=... python3 scripts/run_d1_checks.py --write` sends every claim's checks to Liquid d1 (`d1.2`) and saves [Demo_Claims/D1_RESULTS.md](Demo_Claims/D1_RESULTS.md). With the tuned criteria, all 22 claims route as expected on real d1 answers.
+
 After editing a `claim.json`: `python3 -m engine docs`. After editing anything in `Fleet_Agent/`: `python3 scripts/build_fleet_zip.py`. The tests fail if you forget either.
 
 ## Set it up in LangSmith Fleet

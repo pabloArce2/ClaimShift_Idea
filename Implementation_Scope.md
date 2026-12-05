@@ -61,7 +61,8 @@ What is built in this repository, what still needs the team before the hand-in, 
 
 - [x] Channel, schedules, tools and approval modes specified in `config.json` and `tools.json`
 - [ ] *(Fleet)* `@ClaimShift` in `#claims-desk`; three schedules in UTC; Slack tools; memory approval on Ask
-- [ ] *(Fleet)* Connect a System One endpoint (Liquid d1) if available; otherwise the agent labels its own answers `llm_fallback`
+- [x] Checks run against real Liquid d1 (`d1.2`): 22/22 claims route as expected after tuning the criteria ([D1_RESULTS.md](Demo_Claims/D1_RESULTS.md))
+- [ ] *(Fleet)* Live d1 inside Fleet needs an MCP bridge (Liquid offers no MCP URL); until then the Fleet agent labels its own answers `llm_fallback`
 
 ## 8. Memory, learning loop and evaluation
 

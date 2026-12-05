@@ -32,7 +32,7 @@ The route is chosen later, by rules (`hhc01-claim-review`, or the `hhc01_route` 
 
 | Check | Type | Question (short) | Criteria | Answer → effect |
 |---|---|---|---|---|
-| `photo_quality` | Score 1–5 | How clearly can the item be seen? | usable if score ≥ 3 with p ≥ 0.70 | unusable or unsure → REQUEST_EVIDENCE (`UNREADABLE_PHOTO`) |
+| `photo_quality` | Score 1–5 | How clearly can the item be seen? | usable if score ≥ 3 and P(score ≥ 3) ≥ 0.70 | unusable or unsure → REQUEST_EVIDENCE (`UNREADABLE_PHOTO`) |
 | `receipt_readable` | Noul | Are item, date and total legible? | yes ≥ 0.80, no ≤ 0.20 | no or unsure → REQUEST_EVIDENCE (`UNREADABLE_RECEIPT`) |
 | `visible_damage` | Noul | Is damage visible on the item? | yes ≥ 0.80, no ≤ 0.20 | no → `SOURCE_CONFLICT`; unsure → `LOW_CONFIDENCE` |
 | `damage_type` | Choice | break_or_crack, tear_or_cut, liquid_stain, scorch_or_burn, other, none_visible | p ≥ 0.70, else treat as `other` | informational; lessons may use it |

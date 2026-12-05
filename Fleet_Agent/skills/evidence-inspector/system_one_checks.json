@@ -4,12 +4,23 @@
     {
       "id": "photo_quality",
       "type": "Score",
-      "scale": [1, 5],
-      "state": ["damage_photo", "vlm.photo_observation"],
-      "requires": ["photo_file"],
+      "scale": [
+        1,
+        5
+      ],
+      "state": [
+        "damage_photo",
+        "vlm.photo_observation"
+      ],
+      "requires": [
+        "photo_file"
+      ],
       "instructions": "How clearly can the claimed item and its condition be seen in this photo? 1 = cannot be evaluated, 5 = very clear.",
-      "criteria": {"min_confidence": 0.7, "usable_at_or_above": 3},
-      "criteria_text": "usable if score >= 3 with p >= 0.70; unusable if score <= 2 with p >= 0.70; otherwise unsure",
+      "criteria": {
+        "min_confidence": 0.7,
+        "usable_at_or_above": 3
+      },
+      "criteria_text": "usable if score >= 3 and P(score >= 3) >= 0.70; unusable if score <= 2 and P(score <= 2) >= 0.70; otherwise unsure. p is the probability of being on that side of 3, not the confidence in the exact level",
       "on_no": "REQUEST_EVIDENCE:UNREADABLE_PHOTO",
       "on_unsure": "REQUEST_EVIDENCE:UNREADABLE_PHOTO",
       "tool": "vlm_inspect_image + liquid_d1_system_one"
@@ -17,10 +28,18 @@
     {
       "id": "receipt_readable",
       "type": "Noul",
-      "state": ["receipt_file", "receipt_extract.fields"],
-      "requires": ["receipt_file"],
+      "state": [
+        "receipt_file",
+        "receipt_extract.fields"
+      ],
+      "requires": [
+        "receipt_file"
+      ],
       "instructions": "Can the item description, the purchase date and the total be read on this receipt?",
-      "criteria": {"yes_at_or_above": 0.8, "no_at_or_below": 0.2},
+      "criteria": {
+        "yes_at_or_above": 0.8,
+        "no_at_or_below": 0.2
+      },
       "criteria_text": "yes if p >= 0.80; no if p <= 0.20; otherwise unsure",
       "on_no": "REQUEST_EVIDENCE:UNREADABLE_RECEIPT",
       "on_unsure": "REQUEST_EVIDENCE:UNREADABLE_RECEIPT",
@@ -29,10 +48,18 @@
     {
       "id": "visible_damage",
       "type": "Noul",
-      "state": ["vlm.photo_observation", "intake.item"],
-      "requires": ["photo_usable"],
+      "state": [
+        "vlm.photo_observation",
+        "intake.item"
+      ],
+      "requires": [
+        "photo_usable"
+      ],
       "instructions": "Is physical damage visible on the claimed item in this photo?",
-      "criteria": {"yes_at_or_above": 0.8, "no_at_or_below": 0.2},
+      "criteria": {
+        "yes_at_or_above": 0.8,
+        "no_at_or_below": 0.2
+      },
       "criteria_text": "yes if p >= 0.80; no if p <= 0.20; otherwise unsure",
       "on_no": "ADJUSTER_REVIEW:SOURCE_CONFLICT",
       "on_unsure": "ADJUSTER_REVIEW:LOW_CONFIDENCE",
@@ -41,11 +68,32 @@
     {
       "id": "damage_type",
       "type": "Choice",
-      "state": ["vlm.photo_observation"],
-      "requires": ["photo_usable"],
+      "state": [
+        "vlm.photo_observation"
+      ],
+      "requires": [
+        "photo_usable"
+      ],
       "instructions": "Which kind of damage is visible on the item?",
-      "choices": ["break_or_crack", "tear_or_cut", "liquid_stain", "scorch_or_burn", "other", "none_visible"],
-      "criteria": {"min_confidence": 0.7},
+      "choices": [
+        "break_or_crack",
+        "tear_or_cut",
+        "liquid_stain",
+        "scorch_or_burn",
+        "other",
+        "none_visible"
+      ],
+      "choice_descriptions": {
+        "break_or_crack": "The item is broken, cracked, chipped or shattered",
+        "tear_or_cut": "The item is torn, ripped or cut",
+        "liquid_stain": "The item shows a water or liquid stain, tide mark or soaking",
+        "scorch_or_burn": "The item shows scorch or burn marks",
+        "other": "Visible damage of another kind",
+        "none_visible": "No damage is visible on the item"
+      },
+      "criteria": {
+        "min_confidence": 0.7
+      },
       "criteria_text": "accept the top choice if p >= 0.70; otherwise treat as 'other'",
       "on_unsure": "TREAT_AS:other",
       "tool": "liquid_d1_system_one"
@@ -53,10 +101,19 @@
     {
       "id": "item_matches_receipt",
       "type": "Noul",
-      "state": ["vlm.photo_observation", "receipt_extract.line_items"],
-      "requires": ["photo_usable", "receipt_readable"],
+      "state": [
+        "vlm.photo_observation",
+        "receipt_extract.line_items"
+      ],
+      "requires": [
+        "photo_usable",
+        "receipt_readable"
+      ],
       "instructions": "Is the item in the photo the item listed on the receipt?",
-      "criteria": {"yes_at_or_above": 0.8, "no_at_or_below": 0.2},
+      "criteria": {
+        "yes_at_or_above": 0.8,
+        "no_at_or_below": 0.2
+      },
       "criteria_text": "yes if p >= 0.80; no if p <= 0.20; otherwise unsure",
       "on_no": "ADJUSTER_REVIEW:SOURCE_CONFLICT",
       "on_unsure": "ADJUSTER_REVIEW:LOW_CONFIDENCE",
@@ -65,10 +122,19 @@
     {
       "id": "item_matches_description",
       "type": "Noul",
-      "state": ["vlm.photo_observation", "description"],
-      "requires": ["photo_usable", "description"],
+      "state": [
+        "vlm.photo_observation",
+        "description"
+      ],
+      "requires": [
+        "photo_usable",
+        "description"
+      ],
       "instructions": "Is the item and damage in the photo consistent with what the customer describes?",
-      "criteria": {"yes_at_or_above": 0.8, "no_at_or_below": 0.2},
+      "criteria": {
+        "yes_at_or_above": 0.8,
+        "no_at_or_below": 0.2
+      },
       "criteria_text": "yes if p >= 0.80; no if p <= 0.20; otherwise unsure",
       "on_no": "ADJUSTER_REVIEW:SOURCE_CONFLICT",
       "on_unsure": "ADJUSTER_REVIEW:LOW_CONFIDENCE",
@@ -77,11 +143,31 @@
     {
       "id": "water_source",
       "type": "Choice",
-      "state": ["description", "vlm.photo_observation"],
-      "requires": ["description"],
+      "state": [
+        "description",
+        "vlm.photo_observation"
+      ],
+      "requires": [
+        "description"
+      ],
       "instructions": "If water or another liquid caused the damage, where did it come from?",
-      "choices": ["not_water", "spill_by_insured", "leak_from_building_or_neighbour", "weather_or_flood", "unknown"],
-      "criteria": {"min_confidence": 0.7},
+      "choices": [
+        "not_water",
+        "spill_by_insured",
+        "leak_from_building_or_neighbour",
+        "weather_or_flood",
+        "unknown"
+      ],
+      "choice_descriptions": {
+        "not_water": "No water or other liquid was involved in the damage",
+        "spill_by_insured": "The customer or someone in the household spilled or knocked over a liquid",
+        "leak_from_building_or_neighbour": "Water escaped from pipes, a radiator, the roof, an appliance or a neighbouring flat",
+        "weather_or_flood": "Rain, storm, or flood water from outside",
+        "unknown": "Liquid damage, but the message does not say where the liquid came from"
+      },
+      "criteria": {
+        "min_confidence": 0.7
+      },
       "criteria_text": "accept the top choice if p >= 0.70; otherwise treat as 'unknown'",
       "on_unsure": "TREAT_AS:unknown",
       "tool": "liquid_d1_system_one"
@@ -89,11 +175,27 @@
     {
       "id": "onset",
       "type": "Choice",
-      "state": ["description", "vlm.photo_observation"],
-      "requires": ["description"],
+      "state": [
+        "description",
+        "vlm.photo_observation"
+      ],
+      "requires": [
+        "description"
+      ],
       "instructions": "Did the damage happen in one sudden event, build up over time, or is the timing unclear?",
-      "choices": ["sudden_single_event", "gradual_over_time", "unclear"],
-      "criteria": {"min_confidence": 0.7},
+      "choices": [
+        "sudden_single_event",
+        "gradual_over_time",
+        "unclear"
+      ],
+      "choice_descriptions": {
+        "sudden_single_event": "The damage happened in one sudden event at a known time",
+        "gradual_over_time": "The damage built up over days, weeks or longer, e.g. a slow drip, wear or damp",
+        "unclear": "The message does not make clear when or how quickly the damage happened"
+      },
+      "criteria": {
+        "min_confidence": 0.7
+      },
       "criteria_text": "accept the top choice if p >= 0.70; otherwise unsure",
       "on_choice": {
         "gradual_over_time": "ADJUSTER_REVIEW:EXCLUSION_QUESTION",

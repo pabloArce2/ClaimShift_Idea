@@ -4,7 +4,10 @@
     {
       "id": "high_value",
       "type": "rule",
-      "state": ["intake.stated_amount_eur", "receipt.total_eur"],
+      "state": [
+        "intake.stated_amount_eur",
+        "receipt.total_eur"
+      ],
       "rule": "max(stated_amount_eur, receipt.total_eur) > 500 (EUR; the desk's authority limit)",
       "effect": "HUMAN_HANDOFF:HIGH_VALUE",
       "when": "G1 with the stated amount, again at G2 with the receipt total"
@@ -14,10 +17,17 @@
     {
       "id": "safety_or_injury",
       "type": "Noul",
-      "state": ["description"],
-      "requires": ["description"],
+      "state": [
+        "description"
+      ],
+      "requires": [
+        "description"
+      ],
       "instructions": "Does the message mention an injury, fire, smoke, sparks, an electrical fault, gas, or another danger to people?",
-      "criteria": {"yes_at_or_above": 0.5, "no_at_or_below": 0.2},
+      "criteria": {
+        "yes_at_or_above": 0.5,
+        "no_at_or_below": 0.2
+      },
       "criteria_text": "yes if p >= 0.50; no if p <= 0.20; otherwise unsure",
       "on_yes": "HUMAN_HANDOFF:SAFETY_OR_INJURY",
       "on_unsure": "HUMAN_HANDOFF:SAFETY_OR_INJURY",
@@ -26,10 +36,17 @@
     {
       "id": "human_requested_or_complaint",
       "type": "Noul",
-      "state": ["description"],
-      "requires": ["description"],
+      "state": [
+        "description"
+      ],
+      "requires": [
+        "description"
+      ],
       "instructions": "Does the customer ask to speak to a person, complain about the service, or mention a lawyer, an ombudsman or legal action?",
-      "criteria": {"yes_at_or_above": 0.5, "no_at_or_below": 0.2},
+      "criteria": {
+        "yes_at_or_above": 0.5,
+        "no_at_or_below": 0.2
+      },
       "criteria_text": "yes if p >= 0.50; no if p <= 0.20; otherwise unsure",
       "on_yes": "HUMAN_HANDOFF:CUSTOMER_REQUEST",
       "on_unsure": "HUMAN_HANDOFF:CUSTOMER_REQUEST",
@@ -38,11 +55,32 @@
     {
       "id": "claim_type",
       "type": "Choice",
-      "state": ["description"],
-      "requires": ["description"],
+      "state": [
+        "description"
+      ],
+      "requires": [
+        "description"
+      ],
       "instructions": "What kind of loss does the customer describe?",
-      "choices": ["accidental_damage", "theft_or_burglary", "fire_or_smoke", "storm_or_flood", "liability_to_others", "other"],
-      "criteria": {"min_confidence": 0.7},
+      "choices": [
+        "accidental_damage",
+        "theft_or_burglary",
+        "fire_or_smoke",
+        "storm_or_flood",
+        "liability_to_others",
+        "other"
+      ],
+      "choice_descriptions": {
+        "accidental_damage": "Sudden accidental damage to the customer's own household item, including breakage, spills, and water escaping from pipes, radiators, appliances or a neighbouring flat",
+        "theft_or_burglary": "Something was stolen, or someone broke in",
+        "fire_or_smoke": "Fire, smoke, sparks, burning or an electrical fault caused the damage",
+        "storm_or_flood": "Weather caused the damage: storm, wind, rain, hail, or flooding from a river, the sea or surface water",
+        "liability_to_others": "The customer damaged someone else's property or injured another person",
+        "other": "None of the above, e.g. wear and tear, mechanical breakdown, or a loss that is not damage"
+      },
+      "criteria": {
+        "min_confidence": 0.7
+      },
       "criteria_text": "accept the top choice if p >= 0.70; otherwise unsure",
       "on_choice": {
         "theft_or_burglary": "HUMAN_HANDOFF:OUT_OF_MANDATE",
