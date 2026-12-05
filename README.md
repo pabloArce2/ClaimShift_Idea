@@ -49,6 +49,8 @@ python3 -m engine show CLM-005            # the Slack message ClaimShift should 
 python3 -m engine replay                  # the learning-loop before/after table
 ```
 
+**Liquid d1.2 validation:** `LIQUID_API_KEY=... python3 scripts/run_d1_checks.py --write` sends available checks to Liquid d1.2 and saves [Demo_Claims/D1_RESULTS.md](Demo_Claims/D1_RESULTS.md). Filippos's recorded run routed 22/22 claims as expected, using d1 answers where inputs existed and fixture answers for missing photos. Only three photos were transmitted in that run; the four new demo photos still need a rerun.
+
 After editing a `claim.json`: `python3 -m engine docs`. After editing anything in `Fleet_Agent/`: `python3 scripts/build_fleet_zip.py`. The tests fail if you forget either.
 
 The merged extended server has its own test suite: from `alvaro_mcp_server/`, install `requirements.txt` and `pytest`, then run `python -m pytest -q tests`. The root suite includes a cross-server check for the four shared demo cases.

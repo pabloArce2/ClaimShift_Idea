@@ -164,7 +164,7 @@ def make_deck():
         if i < 5:
             txt(c, "›", x + 139, 275, 25, WHITE, True)
     lines(c, "Each typed check has state, type, instructions and criteria. A visual model can describe damage; it cannot establish when it happened or whether a customer intended it.", 52, 179, 846, 17, 26)
-    txt(c, "Liquid d1/d1.2 is a planned tool. The current repository uses typed fixture answers and an LLM fallback.", 52, 88, 12, GOLD)
+    txt(c, "Offline d1.2 run: 22/22 seeded routes matched; only 3 photos sent. Fleet still uses a fallback.", 52, 88, 12, GOLD)
     slide(c)
 
     # 5 — example
@@ -272,7 +272,7 @@ def make_deck():
     lines(c, "22 fictional cases, four generated live-demo photos, HHC-01 rules, tests, MCP record server, Fleet/Slack configuration, and a replayable lesson.", 72, 299, 358, 15, 22)
     panel(c, 474, 193, 429, 187, PANEL2)
     txt(c, "NEXT", 494, 337, 17, GOLD, True)
-    lines(c, "Run the full flow live in Fleet; connect a real Liquid d1 tool; collect adjuster feedback; test time saved, override rate, appeals and fairness.", 494, 299, 386, 15, 22)
+    lines(c, "Run the full flow live in Fleet; bridge d1.2 into Fleet; retest four new demo photos; measure time saved, overrides, appeals and fairness.", 494, 299, 386, 15, 22)
     txt(c, "Ask: one design-partner insurer and anonymised historical claims for a shadow-mode pilot.", 54, 117, 18, WHITE, True)
     txt(c, "No real payouts. No measured savings claimed yet.", 54, 77, 13, GOLD)
     slide(c)

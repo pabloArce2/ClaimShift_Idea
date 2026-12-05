@@ -7,7 +7,7 @@ Deadline in the assignment brief: **Sunday 6 December 2026**. All claims, custom
 | Submission | File | Status |
 |---|---|---|
 | Group agentic design | [`ClaimShift_Fleet.zip`](ClaimShift_Fleet.zip) | Ready. Contains `AGENTS.md`, `config.json`, `tools.json`, the root `SKILL.md`, seven specialist `SKILL.md` files, policy and lesson resources. |
-| Group pitch deck | [`Pitch/ClaimShift_Pitch_Deck.pdf`](Pitch/ClaimShift_Pitch_Deck.pdf) | Ready, 12 pages. The market slide labels assumptions and the d1 integration is described as planned. |
+| Group pitch deck | [`Pitch/ClaimShift_Pitch_Deck.pdf`](Pitch/ClaimShift_Pitch_Deck.pdf) | Ready, 12 pages. The market slide labels assumptions; the d1.2 offline run and remaining Fleet bridge are distinguished. |
 | Pablo's individual LMS upload | [`Pitch/Pablo_Individual_One_Pager.pdf`](Pitch/Pablo_Individual_One_Pager.pdf) | Ready, exactly one A4 page. Upload this PDF **by itself** to the individual one-page slot. |
 | Each other group member's individual upload | Their own one-page PDF | Still needed. Use [`Pitch/One_Pager_Angles.md`](Pitch/One_Pager_Angles.md) for distinct arguments; do not reuse Pablo's text as another person's submission. |
 
@@ -25,7 +25,7 @@ The message text and expected results are in [`Demo_Claims/README.md`](Demo_Clai
 
 ## Model claim to make accurately
 
-The repository defines 11 typed System One checks and a `liquid_d1_system_one` tool interface. It does **not** contain a live Liquid API call or proof that a d1 model ran. The working local demonstration uses typed answers in the claim fixtures plus deterministic policy code; Fleet's instructions specify an LLM fallback. The PDF deck makes that distinction. VFlash is an inspiration for structured visual perception, not an installed model in this prototype.
+The repository defines 11 typed System One checks and now includes [`scripts/run_d1_checks.py`](scripts/run_d1_checks.py), which calls the Liquid d1.2 API. [Filippos's recorded run](Demo_Claims/D1_RESULTS.md) routed 22/22 claims as expected using real d1 answers for available inputs and fixture answers where photos were missing. Only three photos were transmitted; the four new demo photos have not been retested with d1. A live d1 tool inside Fleet still needs an MCP bridge, so Fleet's instructions currently specify an LLM fallback. VFlash is an inspiration for structured visual perception, not an installed model in this prototype.
 
 ## GitHub and export
 
