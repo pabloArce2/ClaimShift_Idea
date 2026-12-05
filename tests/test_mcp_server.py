@@ -5,6 +5,7 @@
 """
 
 import asyncio
+import copy
 import importlib
 import json
 import os
@@ -79,6 +80,23 @@ class McpServer(unittest.TestCase):
         result = self.call("hhc01_route", {"claim": {"claim_id": "CLM-999", "evidence": {"description": "YES"}}})
         self.assertIsNone(result["route"])
         self.assertIn("evidence", result["error"])
+
+    def test_wrong_system_one_shape_is_rejected_before_routing(self):
+        claim = copy.deepcopy(FIXTURES["CLM-012"]["claim"])
+        answers = claim.pop("observations")
+        claim["system_one"] = answers
+        result = self.call("hhc01_route", {"claim": claim})
+        self.assertIsNone(result["route"])
+        self.assertIn("observations", result["error"])
+        self.assertIn("expected_format", result)
+        check = self.call("independent_check", {"claim": claim, "decision": {"route": "PROPOSE_PAYMENT"}})
+        self.assertEqual(check["check_status"], "FAIL")
+
+        claim["observations"] = claim.pop("system_one")
+        claim["observations"]["visible_damage"] = {"answer": "yes", "p": 0.96}
+        malformed = self.call("hhc01_route", {"claim": claim})
+        self.assertIsNone(malformed["route"])
+        self.assertIn("visible_damage", malformed["error"])
 
     def test_independent_check_catches_a_solved_big_claim(self):
         claim = FIXTURES["CLM-005"]["claim"]
