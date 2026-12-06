@@ -8,7 +8,8 @@ ClaimShift's own criteria turn it into a label and an effect. The thresholds sta
     {model, state, questions: {id: {type: noul|choice|score, instructions, criteria}}, images: [data URLs]}
 
 Used by scripts/run_d1_checks.py and by the liquid_d1_system_one tool in mcp_server/.
-Standard library only; macOS `sips` shrinks photos when it is available.
+Photos are shrunk to a JPEG of at most 1024 px before sending: with macOS `sips` when available,
+else with Pillow (installed on the server), else the original is sent.
 """
 
 from __future__ import annotations
@@ -113,7 +114,7 @@ def image_type(data: bytes) -> tuple[str, str] | None:
 
 
 def image_data_url(data: bytes, max_side: int = 1024) -> str:
-    """Return an image as a data URL, shrunk to a JPEG of at most max_side px when sips is available."""
+    """Return an image as a data URL, shrunk to a JPEG of at most max_side px (sips, else Pillow)."""
     kind = image_type(data)
     if kind is None:
         raise D1Error("not a PNG, JPEG, GIF or WebP image")
@@ -128,6 +129,18 @@ def image_data_url(data: bytes, max_side: int = 1024) -> str:
                                   capture_output=True)
             if done.returncode == 0 and small.exists():
                 return "data:image/jpeg;base64," + base64.b64encode(small.read_bytes()).decode("ascii")
+    try:  # Linux servers (e.g. Render) have no sips: a full-size photo makes d1 answer HTTP 413
+        import io
+
+        from PIL import Image
+
+        with Image.open(io.BytesIO(data)) as image:
+            image.thumbnail((max_side, max_side))
+            out = io.BytesIO()
+            image.convert("RGB").save(out, format="JPEG", quality=85)
+        return "data:image/jpeg;base64," + base64.b64encode(out.getvalue()).decode("ascii")
+    except Exception:  # Pillow missing or the image cannot be decoded: send the original
+        pass
     return f"data:{kind[0]};base64," + base64.b64encode(data).decode("ascii")
 
 
