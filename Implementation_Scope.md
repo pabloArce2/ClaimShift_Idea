@@ -61,8 +61,8 @@ What is built in this repository, what still needs the team before the hand-in, 
 
 - [x] Channel, schedules, tools and approval modes specified in `config.json` and `tools.json`
 - [ ] *(Fleet)* `@ClaimShift` in `#claims-desk`; three schedules in UTC; Slack tools; memory approval on Ask
-- [x] Checks run against real Liquid d1 (`d1.2`): 22/22 claims route as expected after tuning the criteria ([D1_RESULTS.md](Demo_Claims/D1_RESULTS.md))
-- [x] Live d1 inside Fleet through the ClaimShift MCP server (`liquid_d1_system_one`; Liquid offers no MCP URL of its own). The server holds the key; `scripts/serve_mcp_for_fleet.sh` puts it online. Without it, the agent labels its own answers `llm_fallback`
+- [x] Available checks run against real Liquid d1 (`d1.2`): 22/22 claims routed as expected with d1 answers where inputs existed and fixture answers for missing photos. Three photos were sent; four new photos need a rerun ([D1_RESULTS.md](Demo_Claims/D1_RESULTS.md))
+- [x] Live d1 inside Fleet through the ClaimShift MCP server (`liquid_d1_system_one`; Liquid offers no MCP URL of its own). The server holds the key; `scripts/serve_mcp_for_fleet.sh` puts it online. The shared Render service needs a redeploy with `LIQUID_API_KEY` to expose it. Without it, the agent labels its own answers `llm_fallback`
 
 ## 8. Memory, learning loop and evaluation
 

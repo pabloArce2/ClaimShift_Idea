@@ -4,7 +4,7 @@
 
 **Tests:** Approval tier: a payout above €150 needs a senior adjuster  
 **Group:** Core demo (learning loop and the three proposals)  
-**Live-ready in Fleet:** needs damage-photo.png (see [PHOTOS_NEEDED.md](../PHOTOS_NEEDED.md))
+**Live-ready in Fleet:** yes
 
 ## Slack message
 

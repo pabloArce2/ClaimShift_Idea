@@ -207,11 +207,13 @@ class GeneratedFiles(unittest.TestCase):
         with zipfile.ZipFile(paths.ZIP) as archive:
             zipped = {name: archive.read(name) for name in archive.namelist() if not name.endswith("/")}
         on_disk = {name: path.read_bytes() for name, path in BUILD_ZIP.entries().items()}
-        fleet = {str(p.relative_to(paths.FLEET)) for p in paths.FLEET.rglob("*") if p.is_file() and p.name != ".DS_Store"}
+        fleet = {p.relative_to(paths.FLEET).as_posix() for p in paths.FLEET.rglob("*") if p.is_file() and p.name != ".DS_Store"}
         self.assertLessEqual(fleet, set(on_disk), "every Fleet_Agent file is in the hand-in")
         self.assertLessEqual({"AGENTS.md", "config.json", "SKILL.md", "tools.json", "mcp_server/server.py", "engine/d1.py"}, set(on_disk))
         self.assertEqual(sorted(zipped), sorted(on_disk), "run: python3 scripts/build_fleet_zip.py")
         for name, content in on_disk.items():
+            if pathlib.PurePosixPath(name).suffix in {".md", ".json"}:
+                content = content.replace(b"\r\n", b"\n")
             self.assertEqual(zipped[name], content, f"{name} changed: run python3 scripts/build_fleet_zip.py")
 
     def test_unzipped_hand_in_runs_the_rules_on_its_own(self):

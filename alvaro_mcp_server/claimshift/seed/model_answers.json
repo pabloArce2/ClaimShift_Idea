@@ -1,0 +1,312 @@
+{
+  "_note": "Simulated System One (d1-style) outputs. No real model is called. Each claim has layers: a layer applies when all its 'requires' evidence kinds are on the claim, and later layers override earlier ones. History claims (CLM-1xx) are used when a backtest replays a new question over the evidence the desk had. Claims not listed here get NO_MODEL_OUTPUT.",
+  "CLM-001": [
+    {
+      "requires": [],
+      "answers": {
+        "timing_unverified": {
+          "answer": "no",
+          "probability": 0.93
+        }
+      }
+    },
+    {
+      "requires": [
+        "damage_photo"
+      ],
+      "answers": {
+        "photo_usable": {
+          "answer": "yes",
+          "probability": 0.95
+        },
+        "visible_damage": {
+          "answer": "yes",
+          "probability": 0.94
+        },
+        "pre_existing_signs": {
+          "answer": "no",
+          "probability": 0.92
+        },
+        "water_staining_visible": {
+          "answer": "no",
+          "probability": 0.97
+        },
+        "damage_type": {
+          "answer": "sudden_accident",
+          "probabilities": {
+            "sudden_accident": 0.94,
+            "unclear": 0.04,
+            "gradual_wear": 0.02
+          }
+        },
+        "damage_region": {
+          "boxes": [
+            {
+              "label": "cracked lamp shade",
+              "x": 0.35,
+              "y": 0.1,
+              "w": 0.3,
+              "h": 0.25,
+              "confidence": 0.87
+            }
+          ]
+        }
+      }
+    },
+    {
+      "requires": [
+        "receipt"
+      ],
+      "answers": {
+        "item_matches_receipt": {
+          "answer": "yes",
+          "probability": 0.93
+        }
+      }
+    }
+  ],
+  "CLM-002": [
+    {
+      "requires": [],
+      "answers": {
+        "photo_usable": {
+          "answer": "yes",
+          "probability": 0.96
+        },
+        "visible_damage": {
+          "answer": "yes",
+          "probability": 0.97
+        },
+        "item_matches_receipt": {
+          "answer": "yes",
+          "probability": 0.93
+        },
+        "pre_existing_signs": {
+          "answer": "no",
+          "probability": 0.94
+        },
+        "damage_type": {
+          "answer": "sudden_accident",
+          "probabilities": {
+            "sudden_accident": 0.96,
+            "unclear": 0.02,
+            "gradual_wear": 0.01,
+            "liquid_spill": 0.01
+          }
+        },
+        "damage_region": {
+          "boxes": [
+            {
+              "label": "broken ceramic base",
+              "x": 0.3,
+              "y": 0.55,
+              "w": 0.4,
+              "h": 0.3,
+              "confidence": 0.88
+            }
+          ]
+        },
+        "water_staining_visible": {
+          "answer": "no",
+          "probability": 0.98
+        },
+        "timing_unverified": {
+          "answer": "no",
+          "probability": 0.95
+        }
+      }
+    }
+  ],
+  "CLM-003": [
+    {
+      "requires": [],
+      "answers": {
+        "photo_usable": {
+          "answer": "yes",
+          "probability": 0.95
+        },
+        "visible_damage": {
+          "answer": "yes",
+          "probability": 0.93
+        },
+        "item_matches_receipt": {
+          "answer": "yes",
+          "probability": 0.92
+        },
+        "pre_existing_signs": {
+          "answer": "no",
+          "probability": 0.91
+        },
+        "damage_type": {
+          "answer": "liquid_spill",
+          "probabilities": {
+            "liquid_spill": 0.91,
+            "gradual_wear": 0.06,
+            "unclear": 0.03
+          }
+        },
+        "water_staining_visible": {
+          "answer": "yes",
+          "probability": 0.96
+        },
+        "timing_unverified": {
+          "answer": "yes",
+          "probability": 0.94
+        },
+        "damage_region": {
+          "boxes": [
+            {
+              "label": "water stain on linen sofa cushion",
+              "x": 0.3,
+              "y": 0.35,
+              "w": 0.4,
+              "h": 0.3,
+              "confidence": 0.85
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "CLM-004": [
+    {
+      "requires": [],
+      "answers": {
+        "photo_usable": {
+          "answer": "yes",
+          "probability": 0.95
+        },
+        "visible_damage": {
+          "answer": "yes",
+          "probability": 0.93
+        },
+        "item_matches_receipt": {
+          "answer": "yes",
+          "probability": 0.92
+        },
+        "pre_existing_signs": {
+          "answer": "no",
+          "probability": 0.91
+        },
+        "damage_type": {
+          "answer": "liquid_spill",
+          "probabilities": {
+            "liquid_spill": 0.91,
+            "gradual_wear": 0.06,
+            "unclear": 0.03
+          }
+        },
+        "water_staining_visible": {
+          "answer": "yes",
+          "probability": 0.96
+        },
+        "timing_unverified": {
+          "answer": "yes",
+          "probability": 0.97
+        },
+        "damage_region": {
+          "boxes": [
+            {
+              "label": "water tide mark on wool rug",
+              "x": 0.3,
+              "y": 0.35,
+              "w": 0.4,
+              "h": 0.3,
+              "confidence": 0.85
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "CLM-101": [
+    {
+      "requires": [],
+      "answers": {
+        "water_staining_visible": {
+          "answer": "no",
+          "probability": 0.98
+        },
+        "timing_unverified": {
+          "answer": "no",
+          "probability": 0.96
+        }
+      }
+    }
+  ],
+  "CLM-102": [
+    {
+      "requires": [],
+      "answers": {
+        "water_staining_visible": {
+          "answer": "no",
+          "probability": 0.9
+        },
+        "timing_unverified": {
+          "answer": "no",
+          "probability": 0.95
+        }
+      }
+    }
+  ],
+  "CLM-103": [
+    {
+      "requires": [],
+      "answers": {
+        "water_staining_visible": {
+          "answer": "yes",
+          "probability": 0.95
+        },
+        "timing_unverified": {
+          "answer": "yes",
+          "probability": 0.93
+        }
+      }
+    }
+  ],
+  "CLM-104": [
+    {
+      "requires": [],
+      "answers": {
+        "water_staining_visible": {
+          "answer": "yes",
+          "probability": 0.96
+        },
+        "timing_unverified": {
+          "answer": "yes",
+          "probability": 0.95
+        }
+      }
+    }
+  ],
+  "CLM-105": [
+    {
+      "requires": [],
+      "answers": {
+        "water_staining_visible": {
+          "answer": "no",
+          "probability": 0.98
+        },
+        "timing_unverified": {
+          "answer": "no",
+          "probability": 0.94
+        }
+      }
+    }
+  ],
+  "CLM-106": [
+    {
+      "requires": [],
+      "answers": {
+        "water_staining_visible": {
+          "answer": "no",
+          "probability": 0.97
+        },
+        "timing_unverified": {
+          "answer": "no",
+          "probability": 0.92
+        }
+      }
+    }
+  ]
+}

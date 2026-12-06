@@ -49,7 +49,10 @@ def build() -> list[str]:
             info = zipfile.ZipInfo(name, date_time=FIXED_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = (0o755 if name in EXECUTABLE else 0o644) << 16
-            archive.writestr(info, path.read_bytes())
+            data = path.read_bytes()
+            if path.suffix in {".md", ".json"}:
+                data = data.replace(b"\r\n", b"\n")
+            archive.writestr(info, data)
     return list(files)
 
 

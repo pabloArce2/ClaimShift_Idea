@@ -76,9 +76,7 @@
       "damage-photo.png",
       "purchase-receipt.pdf"
     ],
-    "missing_assets": [
-      "damage-photo.png"
-    ],
+    "missing_assets": [],
     "script": [
       "Run once before HHC-01-L01 is approved. Expected: `PROPOSE_PAYMENT` €100.00.",
       "Run CLM-003 and approve the lesson (see its README).",

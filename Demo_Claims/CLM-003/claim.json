@@ -76,9 +76,7 @@
       "damage-photo.png",
       "purchase-receipt.pdf"
     ],
-    "missing_assets": [
-      "damage-photo.png"
-    ],
+    "missing_assets": [],
     "notes": [
       "If your agent routes this claim to review on the first run anyway, that is not wrong: post the correction regardless. The proof of learning is CLM-004 before vs after."
     ],

@@ -76,9 +76,7 @@
       "damage-photo.png",
       "purchase-receipt.pdf"
     ],
-    "missing_assets": [
-      "damage-photo.png"
-    ],
+    "missing_assets": [],
     "notes": [
       "Formula: max(0, min(€249, €200) − €20) = €180, above the €150 adjuster limit.",
       "The €200 policy limit caps the payout; the €500 stop rule does not apply because the claimed value is €249."

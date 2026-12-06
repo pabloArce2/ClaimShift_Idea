@@ -21,10 +21,10 @@ the reference output ClaimShift should produce. All people, stores, receipts and
 |---|---|---|---|---|---|
 | [CLM-001](CLM-001/README.md) | Desk lamp, nothing attached | Missing photo and receipt: ClaimShift asks the customer itself | REQUEST_EVIDENCE (MISSING_PHOTO, MISSING_RECEIPT) | same | yes |
 | [CLM-002](CLM-002/README.md) | Ceramic table lamp, complete claim | Happy path: photo and receipt match, so PROPOSE_PAYMENT within adjuster authority | PROPOSE_PAYMENT €60.00 | same | yes |
-| [CLM-003](CLM-003/README.md) | Cushion soaked by a burst pipe upstairs (teaches the lesson) | Learning loop, step 1: the agent proposes payment, an adjuster corrects it, the curator drafts HHC-01-L01 | PROPOSE_PAYMENT €25.00 | ADJUSTER_REVIEW (LESSON:HHC-01-L01) | photo needed |
-| [CLM-004](CLM-004/README.md) | Rug soaked by water through the ceiling (proves the lesson) | Learning loop, step 2: the same claim changes route once HHC-01-L01 is approved | PROPOSE_PAYMENT €100.00 | ADJUSTER_REVIEW (LESSON:HHC-01-L01) | photo needed |
-| [CLM-006](CLM-006/README.md) | €249 espresso machine dropped | Approval tier: a payout above €150 needs a senior adjuster | PROPOSE_PAYMENT €180.00 (senior approval) | same | photo needed |
-| [CLM-012](CLM-012/README.md) | Vase knocked over onto a cotton rug | Lesson scope: a spill by the customer stays PROPOSE_PAYMENT after HHC-01-L01 | PROPOSE_PAYMENT €70.00 | same | photo needed |
+| [CLM-003](CLM-003/README.md) | Cushion soaked by a burst pipe upstairs (teaches the lesson) | Learning loop, step 1: the agent proposes payment, an adjuster corrects it, the curator drafts HHC-01-L01 | PROPOSE_PAYMENT €25.00 | ADJUSTER_REVIEW (LESSON:HHC-01-L01) | yes |
+| [CLM-004](CLM-004/README.md) | Rug soaked by water through the ceiling (proves the lesson) | Learning loop, step 2: the same claim changes route once HHC-01-L01 is approved | PROPOSE_PAYMENT €100.00 | ADJUSTER_REVIEW (LESSON:HHC-01-L01) | yes |
+| [CLM-006](CLM-006/README.md) | €249 espresso machine dropped | Approval tier: a payout above €150 needs a senior adjuster | PROPOSE_PAYMENT €180.00 (senior approval) | same | yes |
+| [CLM-012](CLM-012/README.md) | Vase knocked over onto a cotton rug | Lesson scope: a spill by the customer stays PROPOSE_PAYMENT after HHC-01-L01 | PROPOSE_PAYMENT €70.00 | same | yes |
 
 ## Hard stops: contact a person, do not solve
 

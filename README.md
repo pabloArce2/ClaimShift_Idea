@@ -36,10 +36,11 @@ flowchart LR
 | [`engine/`](engine/) | The routing rules as plain Python (standard library only): the executable spec of AGENTS.md |
 | [`tests/`](tests/) | Rule edge cases, all demo claims before and after the lesson, and consistency checks across docs, config, code and zip |
 | [`mcp_server/`](mcp_server/README.md) | ClaimShift MCP server: the shared claim record, the routing engine and Liquid d1 (`liquid_d1_system_one`) as tools for Fleet |
-| [`Pitch/`](Pitch/) | [Deck outline](Pitch/Pitch_Deck_Outline.md) with market sizing, and [one-pager angles](Pitch/One_Pager_Angles.md) |
+| [`alvaro_mcp_server/`](alvaro_mcp_server/README.md) | Alvaro's merged extended MCP simulation: 18 tools for typed checks, corrections, lesson backtests and metrics. Its demo data and approval rules have been aligned with the group cases; the main Fleet harness uses `mcp_server/` as its record. |
+| [`Pitch/`](Pitch/) | [12-page PDF pitch deck](Pitch/ClaimShift_Pitch_Deck.pdf), [Pablo's one-page PDF](Pitch/Pablo_Individual_One_Pager.pdf), the [deck outline](Pitch/Pitch_Deck_Outline.md), and [one-pager angles](Pitch/One_Pager_Angles.md). Rebuild PDFs: `python scripts/build_pdfs.py` (requires ReportLab). |
 | [`Concept.md`](Concept.md) · [`Readings_Map.md`](Readings_Map.md) · [`Implementation_Scope.md`](Implementation_Scope.md) | Pitch narrative · course readings mapped to design choices · what is built and what is left |
 
-## Run it locally (no installs)
+## Run the core locally (no installs)
 
 ```bash
 python3 -m unittest discover -s tests     # all rules, all 22 claims, docs/zip consistency
@@ -48,9 +49,11 @@ python3 -m engine show CLM-005            # the Slack message ClaimShift should 
 python3 -m engine replay                  # the learning-loop before/after table
 ```
 
-**Real System One answers:** `LIQUID_API_KEY=... python3 scripts/run_d1_checks.py --write` sends every claim's checks to Liquid d1 (`d1.2`) and saves [Demo_Claims/D1_RESULTS.md](Demo_Claims/D1_RESULTS.md). With the tuned criteria, all 22 claims route as expected on real d1 answers. The same client ([`engine/d1.py`](engine/d1.py)) serves the Fleet agent through the MCP server's `liquid_d1_system_one` tool.
+**Liquid d1.2 validation:** `LIQUID_API_KEY=... python3 scripts/run_d1_checks.py --write` sends available checks to Liquid d1.2 and saves [Demo_Claims/D1_RESULTS.md](Demo_Claims/D1_RESULTS.md). Filippos's recorded run routed 22/22 claims as expected, using d1 answers where inputs existed and fixture answers for missing photos. Only three photos were transmitted in that run; the four new demo photos still need a rerun. The same client ([`engine/d1.py`](engine/d1.py)) serves the Fleet agent through the MCP server's `liquid_d1_system_one` tool.
 
 After editing a `claim.json`: `python3 -m engine docs`. After editing anything in `Fleet_Agent/`: `python3 scripts/build_fleet_zip.py`. The tests fail if you forget either.
+
+The merged extended server has its own test suite: from `alvaro_mcp_server/`, install `requirements.txt` and `pytest`, then run `python -m pytest -q tests`. The root suite includes a cross-server check for the four shared demo cases.
 
 ## Set it up in LangSmith Fleet
 
@@ -66,7 +69,7 @@ Changes in this repo do not update Fleet automatically; copy them across after e
 
 ## Live demo (about 10 minutes)
 
-CLM-002 (payment proposal) → CLM-001 (evidence request) → CLM-005 (€1,299 TV: handoff) → CLM-008 (sparks and a burn: handoff with the emergency notice) → CLM-004 before the lesson → CLM-003, correction, lesson approval → CLM-004 again (now adjuster review) → CLM-012 (still paid). The full script, messages and reference outputs are in [Demo_Claims/README.md](Demo_Claims/README.md). The water-damage claims need photos you add yourself: see [PHOTOS_NEEDED.md](Demo_Claims/PHOTOS_NEEDED.md).
+CLM-002 (payment proposal) → CLM-001 (evidence request) → CLM-005 (€1,299 TV: handoff) → CLM-008 (sparks and a burn: handoff with the emergency notice) → CLM-004 before the lesson → CLM-003, correction, lesson approval → CLM-004 again (now adjuster review) → CLM-012 (still paid). The full script, messages and reference outputs are in [Demo_Claims/README.md](Demo_Claims/README.md). The four priority photos are now present and were AI-generated for this fictional demo; see [PHOTOS_NEEDED.md](Demo_Claims/PHOTOS_NEEDED.md).
 
 ## Hand-in checklist (Sunday 6 December)
 
@@ -75,7 +78,9 @@ CLM-002 (payment proposal) → CLM-001 (evidence request) → CLM-005 (€1,299 
 - [x] Hard stops (`HUMAN_HANDOFF`) and authority tiers
 - [x] Liquid d1 as a tool: `liquid_d1_system_one` on the ClaimShift MCP server, checked end to end through a public tunnel
 - [x] 22 test claims; fictional receipts for the live ones
-- [ ] Water-stain and appliance photos for CLM-003, CLM-004, CLM-006, CLM-012 ([PHOTOS_NEEDED.md](Demo_Claims/PHOTOS_NEEDED.md))
+- [x] Generated demo photos for CLM-003, CLM-004, CLM-006, CLM-012 ([PHOTOS_NEEDED.md](Demo_Claims/PHOTOS_NEEDED.md))
 - [ ] One live run in Fleet with screenshots (handoff, payment, lesson before and after)
-- [ ] Pitch deck PDF (content ready in [Pitch/Pitch_Deck_Outline.md](Pitch/Pitch_Deck_Outline.md))
-- [ ] One-pager PDF per member ([angles](Pitch/One_Pager_Angles.md))
+- [x] [Pitch deck PDF](Pitch/ClaimShift_Pitch_Deck.pdf) (12 pages, with cited sources and an assumptions-based market scenario)
+- [ ] One-pager PDF per member: [Pablo's PDF](Pitch/Pablo_Individual_One_Pager.pdf) is ready; each other member still needs an original one-page PDF ([angles](Pitch/One_Pager_Angles.md))
+
+See [SUBMISSION.md](SUBMISSION.md) for what to upload and what still needs a live Fleet screenshot.

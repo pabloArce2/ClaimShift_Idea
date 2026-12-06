@@ -4,7 +4,7 @@
 
 **Tests:** Lesson scope: a spill by the customer stays PROPOSE_PAYMENT after HHC-01-L01  
 **Group:** Core demo (learning loop and the three proposals)  
-**Live-ready in Fleet:** needs damage-photo.png (see [PHOTOS_NEEDED.md](../PHOTOS_NEEDED.md))
+**Live-ready in Fleet:** yes
 
 ## Slack message
 

@@ -58,7 +58,7 @@
     },
     {
       "name": "claim_record_get",
-      "mcp_server_url": "https://YOUR-CLAIMSHIFT-HOST/mcp",
+      "mcp_server_url": "https://claimshift-desk.onrender.com/mcp",
       "mcp_server_name": "ClaimShift",
       "display_name": "claim_record_get",
       "approval_mode": "auto",
@@ -80,7 +80,7 @@
     },
     {
       "name": "claim_record_append",
-      "mcp_server_url": "https://YOUR-CLAIMSHIFT-HOST/mcp",
+      "mcp_server_url": "https://claimshift-desk.onrender.com/mcp",
       "mcp_server_name": "ClaimShift",
       "display_name": "claim_record_append",
       "approval_mode": "auto",
@@ -126,7 +126,7 @@
     },
     {
       "name": "claim_record_search",
-      "mcp_server_url": "https://YOUR-CLAIMSHIFT-HOST/mcp",
+      "mcp_server_url": "https://claimshift-desk.onrender.com/mcp",
       "mcp_server_name": "ClaimShift",
       "display_name": "claim_record_search",
       "approval_mode": "auto",
@@ -152,7 +152,7 @@
     },
     {
       "name": "claim_record_finalize",
-      "mcp_server_url": "https://YOUR-CLAIMSHIFT-HOST/mcp",
+      "mcp_server_url": "https://claimshift-desk.onrender.com/mcp",
       "mcp_server_name": "ClaimShift",
       "display_name": "claim_record_finalize",
       "approval_mode": "ask",
@@ -199,7 +199,7 @@
     },
     {
       "name": "hhc01_route",
-      "mcp_server_url": "https://YOUR-CLAIMSHIFT-HOST/mcp",
+      "mcp_server_url": "https://claimshift-desk.onrender.com/mcp",
       "mcp_server_name": "ClaimShift",
       "display_name": "hhc01_route",
       "approval_mode": "auto",
@@ -228,7 +228,7 @@
     },
     {
       "name": "independent_check",
-      "mcp_server_url": "https://YOUR-CLAIMSHIFT-HOST/mcp",
+      "mcp_server_url": "https://claimshift-desk.onrender.com/mcp",
       "mcp_server_name": "ClaimShift",
       "display_name": "independent_check",
       "approval_mode": "auto",
@@ -264,7 +264,7 @@
     },
     {
       "name": "liquid_d1_system_one",
-      "mcp_server_url": "https://YOUR-CLAIMSHIFT-HOST/mcp",
+      "mcp_server_url": "https://claimshift-desk.onrender.com/mcp",
       "mcp_server_name": "ClaimShift",
       "display_name": "liquid_d1_system_one",
       "approval_mode": "auto",
@@ -481,7 +481,7 @@
     }
   },
   "interrupt_config": {
-    "https://YOUR-CLAIMSHIFT-HOST/mcp::claim_record_finalize::ClaimShift": true
+    "https://claimshift-desk.onrender.com/mcp::claim_record_finalize::ClaimShift": true
   },
   "_approval_gates": {
     "_comment": "Gates the design relies on. Fleet stores tool approvals in interrupt_config as '<server url>::<tool>::<server name>': true.",
