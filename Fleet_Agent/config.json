@@ -14,7 +14,7 @@
       "policy_version_default": "HHC-01 v1",
       "simulated_payments_only": true,
       "llm_model_config": {
-        "modelId": "langchain:default"
+        "modelId": "langchain:pro"
       },
       "model_note": "Use a vision-capable tier (Pro) for claim runs; Fast is enough for the scheduled digest.",
       "triggers_paused": false
