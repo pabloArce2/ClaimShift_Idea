@@ -1,9 +1,12 @@
 """Harness checks: the Fleet package, the config, the code and the docs all say the same thing."""
 
+import importlib.util
 import json
 import pathlib
 import re
+import subprocess
 import sys
+import tempfile
 import unittest
 import zipfile
 
@@ -19,6 +22,9 @@ AGENTS = paths.AGENTS.read_text(encoding="utf-8")
 TOOLS = json.loads(paths.TOOLS.read_text(encoding="utf-8"))
 TOOL_NAMES = {tool["name"] for tool in TOOLS["tools"]}
 CHECK_TOKENS = {"description", "photo_file", "photo_usable", "receipt_file", "receipt_readable"}
+_spec = importlib.util.spec_from_file_location("build_fleet_zip", REPO / "scripts" / "build_fleet_zip.py")
+BUILD_ZIP = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(BUILD_ZIP)
 
 
 def skill_text(name: str) -> str:
@@ -182,7 +188,7 @@ class Tools(unittest.TestCase):
 
     def test_mcp_server_implements_every_claimshift_tool(self):
         source = (REPO / "mcp_server" / "server.py").read_text(encoding="utf-8")
-        defined = set(re.findall(r"@mcp\.tool\(\)\s*\n\s*def (\w+)\(", source))
+        defined = set(re.findall(r"@mcp\.tool\(\)\s*\n\s*(?:async\s+)?def (\w+)\(", source))
         claimshift = {tool["name"] for tool in TOOLS["tools"] if tool.get("mcp_server_name") == "ClaimShift"}
         self.assertEqual(claimshift, defined)
 
@@ -200,14 +206,25 @@ class GeneratedFiles(unittest.TestCase):
     def test_fleet_zip_matches_the_folder(self):
         with zipfile.ZipFile(paths.ZIP) as archive:
             zipped = {name: archive.read(name) for name in archive.namelist() if not name.endswith("/")}
-        on_disk = {
-            str(path.relative_to(paths.FLEET)): path.read_bytes()
-            for path in sorted(paths.FLEET.rglob("*"))
-            if path.is_file() and path.name != ".DS_Store"
-        }
+        on_disk = {name: path.read_bytes() for name, path in BUILD_ZIP.entries().items()}
+        fleet = {str(p.relative_to(paths.FLEET)) for p in paths.FLEET.rglob("*") if p.is_file() and p.name != ".DS_Store"}
+        self.assertLessEqual(fleet, set(on_disk), "every Fleet_Agent file is in the hand-in")
+        self.assertLessEqual({"AGENTS.md", "config.json", "SKILL.md", "tools.json", "mcp_server/server.py", "engine/d1.py"}, set(on_disk))
         self.assertEqual(sorted(zipped), sorted(on_disk), "run: python3 scripts/build_fleet_zip.py")
         for name, content in on_disk.items():
             self.assertEqual(zipped[name], content, f"{name} changed: run python3 scripts/build_fleet_zip.py")
+
+    def test_unzipped_hand_in_runs_the_rules_on_its_own(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with zipfile.ZipFile(paths.ZIP) as archive:
+                archive.extractall(tmp)
+            claim = json.dumps(next(f["claim"] for f in load_fixtures() if f["claim"]["claim_id"] == "CLM-005"))
+            code = ("import json, sys; sys.path.insert(0, sys.argv[2]); from engine import evaluate, d1, paths; "
+                    "assert paths.FLEET == paths.REPO, paths.FLEET; "
+                    "print(evaluate(json.loads(sys.argv[1]), [])['route'])")
+            done = subprocess.run([sys.executable, "-I", "-c", code, claim, tmp], cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertEqual(done.stdout.strip(), "HUMAN_HANDOFF", "CLM-005 from the unzipped copy")
 
     def test_json_files_parse(self):
         for path in list(paths.FLEET.rglob("*.json")) + list(paths.DEMO.rglob("*.json")):

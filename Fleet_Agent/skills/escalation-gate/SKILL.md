@@ -14,7 +14,7 @@ Some claims are not the desk's to solve, however routine they look. This gate fi
 
 ## Stop checks
 
-The value rule is plain arithmetic. The other three are System One checks defined in [`stop_checks.json`](stop_checks.json) (state, type, instructions, criteria). Ask `liquid_d1_system_one` when it is connected; otherwise answer them yourself and label each one `answered_by: llm_fallback`.
+The value rule is plain arithmetic. The other three are System One checks defined in [`stop_checks.json`](stop_checks.json) (state, type, instructions, criteria). At G1, ask all three in one `liquid_d1_system_one` call: `checks: [safety_or_injury, human_requested_or_complaint, claim_type]`, `state: {customer_message, item_reported}` and the `claim_id`. Use each returned `label` and `effect` (for example `unsure` → `HUMAN_HANDOFF:SAFETY_OR_INJURY`). If the tool is not connected or returns `error`, answer them yourself and label each one `answered_by: llm_fallback`.
 
 | Check | Type | Fires when | Unsure means | Stop code |
 |---|---|---|---|---|

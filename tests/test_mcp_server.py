@@ -12,6 +12,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
@@ -22,7 +23,9 @@ try:
 except ImportError:  # pragma: no cover - depends on the environment
     Client = None
 
+from engine import d1
 from engine.catalog import load_fixtures
+from test_d1 import tiny_png
 
 FIXTURES = {f["claim"]["claim_id"]: f for f in load_fixtures()}
 
@@ -45,6 +48,7 @@ class McpServer(unittest.TestCase):
 
     def tearDown(self):
         os.environ.pop("CLAIMSHIFT_STORE", None)
+        os.environ.pop("CLAIMSHIFT_EVIDENCE", None)
         self.tmp.cleanup()
 
     def call(self, tool, arguments):
@@ -114,6 +118,79 @@ class McpServer(unittest.TestCase):
             {"claim_id": "CLM-002", "final_status": "SIMULATED_PAYMENT", "decided_by": "@claims-adjusters"},
             {"claim_id": "CLM-777", "final_status": "WITHDRAWN", "decided_by": "@claims-adjusters"},
         ):
+            with self.subTest(arguments=arguments):
+                result = asyncio.run(run(arguments))
+                self.assertTrue(getattr(result, "is_error", False) or getattr(result, "isError", False), result)
+
+    # ------------------------------------------------------------------ liquid_d1_system_one (d1 faked)
+
+    def evidence(self, claim_id, files):
+        os.environ["CLAIMSHIFT_EVIDENCE"] = os.path.join(self.tmp.name, "evidence")
+        folder = pathlib.Path(os.environ["CLAIMSHIFT_EVIDENCE"], claim_id)
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, data in files.items():
+            (folder / name).write_bytes(data)
+
+    def test_d1_answers_the_g1_stop_checks_in_one_call(self):
+        fake = {"answers": {"safety_or_injury": {"noul": 0.97}, "human_requested_or_complaint": {"noul": 0.02},
+                            "claim_type": {"choice": "accidental_damage", "confidence": 0.88}}}
+        with mock.patch.object(d1, "ask", return_value=fake) as ask:
+            out = self.call("liquid_d1_system_one", {
+                "checks": ["safety_or_injury", "human_requested_or_complaint", "claim_type"],
+                "state": {"customer_message": "My charger sparked and burned my fingers."}, "claim_id": "CLM-008"})
+        self.assertEqual(ask.call_count, 1)
+        self.assertEqual(ask.call_args.args[2], [], "text-only checks send no image")
+        self.assertEqual(out["answered_by"], "liquid_d1")
+        self.assertEqual(out["answers"]["safety_or_injury"]["effect"], "HUMAN_HANDOFF:SAFETY_OR_INJURY")
+        self.assertEqual(out["answers"]["claim_type"]["label"], "accidental_damage")
+
+    def test_d1_gets_the_claim_photo_from_the_evidence_store(self):
+        self.evidence("CLM-002", {"damage-photo.png": tiny_png(), "purchase-receipt.pdf": b"%PDF-1.7"})
+        fake = {"answers": {"photo_quality": {"score": 4.0, "probabilities": {"3": 0.4, "4": 0.6}},
+                            "visible_damage": {"noul": 0.95}}}
+        with mock.patch.object(d1, "ask", return_value=fake) as ask:
+            out = self.call("liquid_d1_system_one", {"checks": ["photo_quality", "visible_damage"],
+                                                     "state": {"item_reported": "table lamp"}, "claim_id": "CLM-002"})
+        images = ask.call_args.args[2]
+        self.assertEqual(len(images), 1, "the photo, not the PDF receipt")
+        self.assertTrue(images[0].startswith("data:image/"))
+        self.assertEqual(out["images_sent"], ["evidence store: CLM-002/damage-photo.png"])
+        self.assertEqual(out["answers"]["photo_quality"]["label"], "yes")
+        self.assertNotIn("counts", out["answers"]["visible_damage"])
+
+    def test_photo_checks_without_a_photo_are_skipped_not_guessed(self):
+        self.evidence("CLM-001", {})
+        fake = {"answers": {"onset": {"choice": "sudden_single_event", "confidence": 0.9}}}
+        with mock.patch.object(d1, "ask", return_value=fake) as ask:
+            out = self.call("liquid_d1_system_one", {"checks": ["photo_quality", "onset"],
+                                                     "state": {"customer_message": "It fell."}, "claim_id": "CLM-001"})
+        self.assertEqual(set(ask.call_args.args[1]), {"onset"}, "only the text check goes to d1")
+        self.assertEqual(list(out["skipped"]), ["photo_quality"])
+        self.assertIn("VISUAL_CHECK_NOT_PERFORMED", out["skipped"]["photo_quality"])
+
+    def test_unusable_photo_means_later_photo_checks_do_not_count(self):
+        self.evidence("CLM-006", {"blurry.png": tiny_png()})
+        fake = {"answers": {"photo_quality": {"score": 0.4, "probabilities": {"0": 0.7, "1": 0.3}},
+                            "visible_damage": {"noul": 0.9}}}
+        with mock.patch.object(d1, "ask", return_value=fake):
+            out = self.call("liquid_d1_system_one", {"checks": ["photo_quality", "visible_damage"],
+                                                     "state": {}, "claim_id": "CLM-006"})
+        self.assertEqual(out["answers"]["photo_quality"]["effect"], "REQUEST_EVIDENCE:UNREADABLE_PHOTO")
+        self.assertIs(out["answers"]["visible_damage"]["counts"], False)
+
+    def test_d1_unavailable_tells_the_agent_to_fall_back(self):
+        with mock.patch.object(d1, "ask", side_effect=d1.D1Error("LIQUID_API_KEY is not set")):
+            out = self.call("liquid_d1_system_one", {"checks": ["safety_or_injury"], "state": {"customer_message": "hi"}})
+        self.assertIsNone(out["answered_by"])
+        self.assertIn("LIQUID_API_KEY", out["error"])
+        self.assertIn("llm_fallback", out["fallback"])
+
+    def test_d1_refuses_unknown_checks_and_bad_claim_ids(self):
+        async def run(arguments):
+            async with Client(self.server.mcp) as client:
+                return await client.call_tool("liquid_d1_system_one", arguments)
+        for arguments in ({"checks": ["is_it_covered"], "state": {}},
+                          {"checks": ["onset"], "state": {}, "claim_id": "../../etc"}):
             with self.subTest(arguments=arguments):
                 result = asyncio.run(run(arguments))
                 self.assertTrue(getattr(result, "is_error", False) or getattr(result, "isError", False), result)

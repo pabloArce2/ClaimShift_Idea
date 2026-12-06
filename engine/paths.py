@@ -3,7 +3,9 @@
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-FLEET = REPO / "Fleet_Agent"
+# In the repo the Fleet files live in Fleet_Agent/; in the unzipped hand-in (ClaimShift_Fleet.zip)
+# they sit at the root, next to engine/ and mcp_server/.
+FLEET = REPO / "Fleet_Agent" if (REPO / "Fleet_Agent").is_dir() else REPO
 DEMO = REPO / "Demo_Claims"
 CONFIG = FLEET / "config.json"
 AGENTS = FLEET / "AGENTS.md"

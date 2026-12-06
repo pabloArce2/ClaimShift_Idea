@@ -10,92 +10,30 @@ claim, and the result is compared with the expected route.
     python3 scripts/run_d1_checks.py --write                              # also save Demo_Claims/D1_RESULTS.md
 
 The key is read from LIQUID_API_KEY or from a git-ignored .env file in the repo root.
-Standard library only (macOS `sips` shrinks photos before upload).
+Standard library only; the d1 client is engine/d1.py (shared with the MCP server).
 """
 
 from __future__ import annotations
 
-import base64
 import json
-import os
-import subprocess
 import sys
-import tempfile
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from engine import evaluate, label_checks, load_checks, load_config  # noqa: E402
+from engine import d1, evaluate, label_checks, load_checks, load_config  # noqa: E402
 from engine.catalog import load_fixtures  # noqa: E402
 from engine.render import summary  # noqa: E402
 
-ENDPOINT = "https://api.liquid.ai/decisions/v1/systemone"
-MODEL = os.environ.get("LIQUID_D1_MODEL", "d1.2")
-PHOTO_CHECKS = {"photo_quality", "visible_damage", "damage_type", "item_matches_receipt", "item_matches_description"}
-RECEIPT_CHECKS = {"receipt_readable", "item_matches_receipt"}
-SCORE_LEVELS = [
-    "1: the item and its condition cannot be evaluated",
-    "2: poor: blurry, dark or the item is barely visible",
-    "3: usable: the item and the damage can be seen",
-    "4: clear",
-    "5: very clear, close-up of the item and the damage",
-]
+MODEL = d1.model()
 
 
 def api_key() -> str:
-    key = os.environ.get("LIQUID_API_KEY")
-    env_file = REPO / ".env"
-    if not key and env_file.exists():
-        for line in env_file.read_text(encoding="utf-8").splitlines():
-            if line.strip().startswith("LIQUID_API_KEY="):
-                key = line.split("=", 1)[1].strip().strip("'\"")
+    key = d1.api_key()
     if not key:
         sys.exit("Set LIQUID_API_KEY (or add LIQUID_API_KEY=... to a .env file in the repo root).")
     return key
-
-
-def photo_data_url(path: Path) -> str:
-    """Shrink the photo to a 1024 px JPEG (macOS sips) and return it as a data URL."""
-    with tempfile.TemporaryDirectory() as tmp:
-        small = Path(tmp) / "photo.jpg"
-        subprocess.run(["sips", "-Z", "1024", "-s", "format", "jpeg", str(path), "--out", str(small)],
-                       check=True, capture_output=True)
-        return "data:image/jpeg;base64," + base64.b64encode(small.read_bytes()).decode("ascii")
-
-
-def question(spec: dict) -> dict:
-    """Translate a ClaimShift check into a d1 question. Our thresholds stay on our side."""
-    q = {"type": spec["type"].lower(), "instructions": spec["instructions"]}
-    if spec["type"] == "Choice":
-        descriptions = spec.get("choice_descriptions", {})
-        q["criteria"] = {choice: descriptions.get(choice, choice.replace("_", " ")) for choice in spec["choices"]}
-    elif spec["type"] == "Score":
-        q["criteria"] = SCORE_LEVELS
-    return q
-
-
-def to_observation(spec: dict, answer: dict) -> dict:
-    """Translate a d1 answer into the observation format the engine reads."""
-    if spec["type"] == "Noul":
-        return {"p_yes": round(float(answer["noul"]), 4)}
-    if spec["type"] == "Choice":
-        return {"choice": answer["choice"], "p": round(float(answer.get("confidence", 1.0)), 4)}
-    position = float(answer["score"])  # probability-weighted position, 0-indexed
-    low, high = spec["scale"]
-    score = max(low, min(high, round(position) + low))
-    # p = probability of being on the same side of the usable threshold as the score,
-    # not the confidence in the exact level (a clear photo splits its mass between 4 and 5).
-    threshold = spec["criteria"]["usable_at_or_above"]
-    probabilities = {int(level) + low: float(value) for level, value in (answer.get("probabilities") or {}).items()}
-    if probabilities:
-        usable = sum(v for level, v in probabilities.items() if level >= threshold)
-        p = usable if score >= threshold else 1.0 - usable
-    else:
-        p = float(answer.get("confidence", 1.0))
-    return {"score": score, "p": round(p, 4)}
 
 
 def state_for(fixture: dict) -> dict:
@@ -110,18 +48,10 @@ def state_for(fixture: dict) -> dict:
 
 
 def ask_d1(key: str, state: dict, questions: dict, images: list[str]) -> dict:
-    body = {"model": MODEL, "state": state, "questions": questions}
-    if images:
-        body["images"] = images
-    request = urllib.request.Request(
-        ENDPOINT, data=json.dumps(body).encode("utf-8"), method="POST",
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-    )
     try:
-        with urllib.request.urlopen(request, timeout=90) as response:
-            return json.loads(response.read())
-    except urllib.error.HTTPError as exc:
-        sys.exit(f"d1 returned HTTP {exc.code}: {exc.read().decode('utf-8', 'replace')[:600]}")
+        return d1.ask(state, questions, images, key)
+    except d1.D1Error as exc:
+        sys.exit(str(exc))
 
 
 def run(fixture: dict, key: str, cfg: dict, checks: dict) -> dict:
@@ -134,16 +64,18 @@ def run(fixture: dict, key: str, cfg: dict, checks: dict) -> dict:
 
     asked = {}
     for check_id in claim.get("observations", {}):
-        if check_id in PHOTO_CHECKS and (photo is None or not photo.exists()):
+        spec = checks[check_id]
+        if d1.needs_photo(spec) and (photo is None or not photo.exists()):
             continue  # no real photo on disk: keep the fixture answer
-        if check_id in RECEIPT_CHECKS and not receipt_ok:
+        if d1.needs_receipt(spec) and not receipt_ok:
             continue
-        asked[check_id] = question(checks[check_id])
+        asked[check_id] = d1.question(spec)
 
-    images = [photo_data_url(photo)] if photo is not None and photo.exists() and asked.keys() & PHOTO_CHECKS else []
+    wants_photo = any(d1.needs_photo(checks[c]) for c in asked)
+    images = [d1.image_data_url(photo.read_bytes())] if wants_photo and photo is not None and photo.exists() else []
     response = ask_d1(key, state_for(fixture), asked, images) if asked else {"answers": {}, "usage": {}}
     for check_id, answer in response["answers"].items():
-        claim["observations"][check_id] = to_observation(checks[check_id], answer)
+        claim["observations"][check_id] = d1.to_observation(checks[check_id], answer)
 
     fixture_labels, _ = label_checks(fixture["claim"], checks)
     d1_labels, _ = label_checks(claim, checks)

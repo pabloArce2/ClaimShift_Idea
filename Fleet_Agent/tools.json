@@ -264,58 +264,48 @@
     },
     {
       "name": "liquid_d1_system_one",
+      "mcp_server_url": "https://YOUR-CLAIMSHIFT-HOST/mcp",
+      "mcp_server_name": "ClaimShift",
       "display_name": "liquid_d1_system_one",
       "approval_mode": "auto",
-      "status": "connect when available; otherwise the agent answers the same typed question and labels it answered_by: llm_fallback",
-      "description": "System One model: answers one bounded, typed question over the given state. Question types follow TypeSafe's primitives (Noul, Choice, Score). The check definitions are skills/escalation-gate/stop_checks.json and skills/evidence-inspector/system_one_checks.json.",
+      "status": "implemented in mcp_server/server.py (engine/d1.py calls the Liquid d1 API, model d1.2; the server holds LIQUID_API_KEY). If it is not connected or returns 'error', the agent answers the same typed question and labels it answered_by: llm_fallback",
+      "description": "System One model (Liquid d1): answers ClaimShift's bounded, typed checks in one call. Question types follow TypeSafe's primitives (Noul, Choice, Score); the definitions are skills/escalation-gate/stop_checks.json and skills/evidence-inspector/system_one_checks.json. ClaimShift's own criteria turn each answer into a label and an effect; the thresholds never leave our side.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "check_id": {
-            "type": "string"
-          },
-          "state": {
-            "type": "object",
-            "description": "The inputs listed in the check's 'state' (text, VLM observations, receipt fields)"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "Noul",
-              "Choice",
-              "Score"
-            ]
-          },
-          "instructions": {
-            "type": "string"
-          },
-          "criteria": {
-            "type": "string"
-          },
-          "choices": {
+          "checks": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "maxItems": 255
+            "minItems": 1,
+            "description": "Check ids, e.g. G1: [safety_or_injury, human_requested_or_complaint, claim_type]"
           },
-          "scale": {
+          "state": {
+            "type": "object",
+            "description": "The check's inputs as plain fields: customer_message, item_reported, receipt {item, purchase_date, total_eur, merchant}, photo observations"
+          },
+          "claim_id": {
+            "type": "string",
+            "pattern": "^CLM-\\d{3,}$",
+            "description": "Attaches the claim's photo from the server's evidence store, if it holds one"
+          },
+          "image_urls": {
             "type": "array",
             "items": {
-              "type": "integer"
+              "type": "string",
+              "pattern": "^https://"
             },
-            "minItems": 2,
-            "maxItems": 2
+            "maxItems": 3,
+            "description": "Public https links to claim photos"
           }
         },
         "required": [
-          "check_id",
-          "state",
-          "type",
-          "instructions"
+          "checks",
+          "state"
         ]
       },
-      "output": "Noul: {p_yes} · Choice: {choice, p} · Score: {score, p}"
+      "output": "{answered_by: liquid_d1, model, answers: {check_id: {type, p_yes | choice+p | score+p, label, effect, counts?}}, skipped: {check_id: why}, images_sent, usage} or {error, fallback}"
     },
     {
       "name": "vlm_inspect_image",
@@ -365,7 +355,7 @@
   "schemas": {
     "ClaimFacts": {
       "type": "object",
-      "description": "What ClaimShift knows about a claim after intake and inspection. Same shape as the 'claim' object in Demo_Claims/CLM-*/claim.json.",
+      "description": "What ClaimShift knows about a claim after intake and inspection. Same shape as the 'claim' object in each demo claim's claim.json (Demo_Claims/ in the project repository).",
       "properties": {
         "claim_id": {
           "type": "string"

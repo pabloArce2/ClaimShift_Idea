@@ -5,7 +5,7 @@
     "agent_type": "personal",
     "demo_only": true,
     "spec_version": "2.0.0",
-    "how_to_use": "Fleet does not import this file. It is the design spec the team copies into Fleet's drawers (Channels, Schedules, Connections, Knowledge) and the single source of truth that engine/ and tests/ read."
+    "how_to_use": "Fleet does not import this file. It is the design spec the team copies into Fleet's drawers (Channels, Schedules, Connections, Knowledge) and the single source of truth that engine/ reads (and the tests in the project repository)."
   },
   "config": {
     "configurable": {
@@ -143,7 +143,7 @@
     "lesson_regression_set": ["CLM-002", "CLM-003", "CLM-004", "CLM-012", "CLM-014"]
   },
   "system_one": {
-    "provider": "liquid_d1_system_one when connected; otherwise the agent's own model answers the same typed question, labelled answered_by: llm_fallback",
+    "provider": "liquid_d1_system_one on the ClaimShift MCP server (Liquid d1, model d1.2; the server holds LIQUID_API_KEY). When it is not connected or returns an error, the agent's own model answers the same typed question, labelled answered_by: llm_fallback",
     "question_types": ["Noul", "Choice", "Score"],
     "check_files": [
       "skills/escalation-gate/stop_checks.json",

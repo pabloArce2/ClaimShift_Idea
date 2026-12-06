@@ -70,4 +70,4 @@ A lesson is good if it lowers overrides without raising errors elsewhere. The di
 
 ## Mapping to the readings
 
-See `Readings_Map.md` in the project repository for the full map. In short: agents flag and a curator updates (LangChain's knowledge factory); memory is consolidated offline and people approve what is injected (Anthropic's agent memory); the firm owns its learning loop independent of any one model (Nadella); and the record of corrections becomes the company's intelligence instead of a management layer (Dorsey).
+In short: agents flag and a curator updates (LangChain's knowledge factory); memory is consolidated offline and people approve what is injected (Anthropic's agent memory); the firm owns its learning loop independent of any one model (Nadella); and the record of corrections becomes the company's intelligence instead of a management layer (Dorsey).

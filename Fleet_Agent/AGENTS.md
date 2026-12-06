@@ -84,7 +84,7 @@ List every reason that applies, not only the first.
 
 Every judgement is one small typed question with four parts: **state** (its inputs), **type** (`Noul` yes/no, `Choice` from a fixed list, `Score` on a scale), **instructions** (the question) and **criteria** (when an answer counts, and what an unsure answer does). The definitions are resource files of two skills: `stop_checks.json` in escalation-gate and `system_one_checks.json` in evidence-inspector.
 
-- Ask `liquid_d1_system_one` when it is connected. Otherwise answer the same question yourself and label it `answered_by: llm_fallback`.
+- Ask `liquid_d1_system_one` (Liquid d1) when it is connected: one call for the G1 stop checks and one for the evidence checks, each with `checks` (the check ids), `state` (customer_message, item_reported, receipt fields, your photo observations) and `claim_id`. Use the `label` and `effect` it returns and report `answered_by: liquid_d1`. If the tool is not connected or returns `error`, or a check comes back under `skipped`, answer that question yourself and label it `answered_by: llm_fallback`.
 - A photo proves visible features only: never cause, timing or intent.
 - If you cannot see an image, say `VISUAL_CHECK_NOT_PERFORMED`. Never describe a photo you have not seen.
 - Rules choose the route, not opinions. When `hhc01_route` is connected, call it with the intake facts and the check answers and use its route. If your own reading disagrees, post both and choose ADJUSTER_REVIEW.

@@ -1,29 +1,35 @@
 """ClaimShift MCP server: the shared claim record and the HHC-01 rules, as tools for Fleet.
 
-Tools (names match Fleet_Agent/tools.json):
+Tools (names match tools.json):
     claim_record_get        read one claim's append-only record
     claim_record_append     add a dated entry (submission, intake, observations, proposal, ...)
     claim_record_search     find claims by receipt ID or claimant
     claim_record_finalize   write a person's final decision (set to Ask in Fleet)
     hhc01_route             deterministic routing via engine/ (same rules as AGENTS.md)
     independent_check       second-pass check of a proposed decision
+    liquid_d1_system_one    ask Liquid d1 (System One) ClaimShift's typed checks (needs LIQUID_API_KEY)
 
 Run locally (Python 3.10+):
     pip install -r mcp_server/requirements.txt
-    CLAIMSHIFT_MCP_TOKEN=change-me python3 mcp_server/server.py          # http://127.0.0.1:8765/mcp
+    LIQUID_API_KEY=liquid_... CLAIMSHIFT_MCP_TOKEN=change-me python3 mcp_server/server.py   # http://127.0.0.1:8765/mcp
 
-Fleet runs in the cloud, so expose the port over HTTPS (for example with a tunnel), add the
-tunnel's host name to CLAIMSHIFT_ALLOWED_HOSTS, and add the server in Fleet's Connections drawer
-(+ Add custom MCP, Static Headers: Authorization = Bearer <token>). Demo data only.
+scripts/serve_mcp_for_fleet.sh does all of the below in one command.
+
+Fleet runs in the cloud, so expose the port over HTTPS (for example with a tunnel) and add the
+server in Fleet's Connections drawer (+ Add custom MCP, Static Headers: Authorization = Bearer
+<token>). Demo data only.
 """
 
 from __future__ import annotations
 
+import asyncio
 import hmac
 import json
 import os
 import sys
 import threading
+import urllib.error
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Literal
@@ -35,7 +41,8 @@ sys.path.insert(0, str(REPO))
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 from mcp.server.transport_security import TransportSecuritySettings  # noqa: E402
 
-from engine import ClaimError, evaluate, independent_check as run_check  # noqa: E402
+from engine import ClaimError, d1, evaluate, independent_check as run_check, load_checks  # noqa: E402
+from engine.hhc01 import YES  # noqa: E402
 from engine.render import render  # noqa: E402
 
 SEED = HERE / "seed_records.json"
@@ -46,8 +53,8 @@ _LOCK = threading.Lock()
 mcp = MCPServer(
     name="ClaimShift",
     instructions=(
-        "Shared claim record and HHC-01 v1 rules for the fictional ClaimShift claims desk (course demo). "
-        "Read a record before writing to it. Entries are append-only. Payments are simulated."
+        "Shared claim record, HHC-01 v1 rules and Liquid d1 System One checks for the fictional ClaimShift "
+        "claims desk (course demo). Read a record before writing to it. Entries are append-only. Payments are simulated."
     ),
 )
 
@@ -200,7 +207,7 @@ def claim_record_finalize(
 def hhc01_route(claim: dict, active_lessons: list[str] | None = None) -> dict:
     """Route a claim with the HHC-01 v1 rules: facts + System One answers + active lessons → one route.
 
-    'claim' has the shape of the 'claim' object in Demo_Claims/CLM-*/claim.json (see tools.json ClaimFacts).
+    'claim' has the shape of tools.json's ClaimFacts schema (the 'claim' object of a demo claim).
     Returns the route, reasons, basis, payout, approval level, handoff details and ready-to-post Slack text.
     """
     try:
@@ -219,6 +226,112 @@ def independent_check(claim: dict, decision: dict, active_lessons: list[str] | N
         return run_check(claim, decision, active_lessons or [], text=slack_text)
     except ClaimError as exc:
         return {"check_status": "FAIL", "failed_checks": [str(exc)], "slack_ready": False}
+
+
+# --------------------------------------------------------------------------- System One (Liquid d1)
+
+MAX_IMAGES = 3
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
+GATE_CHECKS = {"photo_usable": "photo_quality", "receipt_readable": "receipt_readable"}
+FALLBACK = "answer these checks yourself with the same instructions and criteria, and label them answered_by: llm_fallback"
+
+
+def _evidence_dir() -> Path:
+    """Where the server keeps claim photos it can send to d1 (demo: Demo_Claims/<claim_id>/)."""
+    return Path(os.environ.get("CLAIMSHIFT_EVIDENCE", REPO / "Demo_Claims"))
+
+
+def _claim_photos(claim_id: str) -> list[Path]:
+    folder = _evidence_dir() / _check_claim_id(claim_id)
+    if not folder.is_dir():
+        return []
+    return sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES)[:MAX_IMAGES]
+
+
+def _download(url: str) -> bytes:
+    if not url.startswith("https://"):
+        raise d1.D1Error("image URLs must start with https://")
+    request = urllib.request.Request(url, headers={"User-Agent": "ClaimShift-MCP/1.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return response.read(d1.MAX_IMAGE_BYTES + 1)
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        raise d1.D1Error(f"could not download the image: {exc}") from None
+
+
+def _photos_for(claim_id: str | None, image_urls: list[str]) -> tuple[list[str], list[str], list[str]]:
+    """(data URLs, where each came from, problems), at most MAX_IMAGES."""
+    images, sources, problems = [], [], []
+    candidates = [(f"evidence store: {claim_id}/{p.name}", p.read_bytes) for p in (_claim_photos(claim_id) if claim_id else [])]
+    candidates += [(f"url: {url[:120]}", lambda url=url: _download(url)) for url in image_urls]
+    for source, read in candidates[:MAX_IMAGES]:
+        try:
+            images.append(d1.image_data_url(read()))
+            sources.append(source)
+        except d1.D1Error as exc:
+            problems.append(f"{source}: {exc}")
+    return images, sources, problems
+
+
+def _system_one(checks: list[str], state: dict, claim_id: str | None, image_urls: list[str]) -> dict:
+    specs = load_checks()
+    ids = list(dict.fromkeys(checks))
+    unknown = [c for c in ids if c not in specs]
+    if unknown or not ids:
+        raise ValueError(f"checks must be ids from stop_checks.json or system_one_checks.json: {sorted(specs)}; got {checks}")
+    photo_ids = [c for c in ids if d1.needs_photo(specs[c])]
+    images, sources, problems = _photos_for(claim_id, image_urls) if photo_ids else ([], [], [])
+    skipped = {} if images or not photo_ids else {
+        c: "no photo this tool can open: answer it from the photo you can see (answered_by: llm_fallback), "
+           "or report VISUAL_CHECK_NOT_PERFORMED if you cannot see one" for c in photo_ids}
+    result: dict[str, Any] = {"answered_by": None, "answers": {}, "skipped": skipped, "images_sent": sources}
+    if problems:
+        result["image_problems"] = problems
+    ask = [c for c in ids if c not in skipped]
+    if not ask:
+        return result
+    try:
+        result.update(d1.run_checks(ask, state, images, specs))
+    except d1.D1Error as exc:
+        result.update(error=str(exc), fallback=FALLBACK)
+        return result
+    answers = result["answers"]
+    for check_id, answer in answers.items():
+        for need in specs[check_id].get("requires", ()):
+            gate = GATE_CHECKS.get(need)
+            if gate and gate != check_id and gate in answers and answers[gate]["label"] != YES:
+                answer["counts"] = False
+                answer["why_not_counted"] = f"{gate} is {answers[gate]['label']}, so this check is NOT_CHECKED"
+    return result
+
+
+@mcp.tool()
+async def liquid_d1_system_one(
+    checks: list[str],
+    state: dict,
+    claim_id: str | None = None,
+    image_urls: list[str] | None = None,
+) -> dict:
+    """Ask Liquid d1 (System One) ClaimShift's typed checks in one call.
+
+    checks: check ids from stop_checks.json (G1: safety_or_injury, human_requested_or_complaint, claim_type)
+      or system_one_checks.json (photo_quality, receipt_readable, visible_damage, damage_type,
+      item_matches_receipt, item_matches_description, water_source, onset).
+    state: what you know, as plain fields: customer_message, item_reported, receipt {item, purchase_date,
+      total_eur, merchant}, and your photo observations.
+    claim_id: attaches the claim's photo from the server's evidence store, if it holds one.
+    image_urls: public https links to claim photos (at most 3).
+
+    Each answer has the typed value ({p_yes}, {choice, p} or {score, p}), its label under ClaimShift's
+    criteria (yes/no/unsure or the choice) and its effect (e.g. HUMAN_HANDOFF:SAFETY_OR_INJURY).
+    Photo checks without a photo come back under 'skipped'. If 'error' is set, d1 was unavailable:
+    answer the checks yourself and label them answered_by: llm_fallback.
+    """
+    if claim_id:
+        _check_claim_id(claim_id)
+    if not isinstance(state, dict):
+        raise ValueError("state must be an object, e.g. {'customer_message': '...'}")
+    return await asyncio.to_thread(_system_one, list(checks or []), state, claim_id, list(image_urls or []))
 
 
 # --------------------------------------------------------------------------- HTTP app
@@ -243,8 +356,15 @@ class BearerAuth:
 
 
 def build_app(token: str | None = None, allowed_hosts: list[str] | None = None) -> Any:
+    """The MCP app behind bearer auth.
+
+    Without a token, DNS-rebinding protection limits the Host header to localhost (and any extra hosts),
+    so a web page in a local browser cannot drive the server. With a token, a page cannot authenticate
+    anyway, so the Host/Origin checks are dropped: a tunnel's host name and Fleet's own Origin header
+    then pass without having to be listed in advance.
+    """
     hosts = allowed_hosts or ["127.0.0.1:*", "localhost:*"]
-    security = TransportSecuritySettings(enable_dns_rebinding_protection=True, allowed_hosts=hosts, allowed_origins=[])
+    security = TransportSecuritySettings(enable_dns_rebinding_protection=not token, allowed_hosts=hosts, allowed_origins=[])
     return BearerAuth(mcp.streamable_http_app(transport_security=security), token)
 
 

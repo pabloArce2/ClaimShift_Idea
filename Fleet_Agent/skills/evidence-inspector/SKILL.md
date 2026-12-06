@@ -21,14 +21,14 @@ The route is chosen later, by rules (`hhc01-claim-review`, or the `hhc01_route` 
 - A photo shows visible features only. It cannot prove cause, timing or intent.
 - Link every extracted fact to its source (`photo`, `receipt` or `description`).
 - Skip a check whose `requires` are not met and report it as `NOT_CHECKED`; do not guess it. Example: no receipt means no `item_matches_receipt`.
-- Report the model's actual answers (p, choice, score). If you answer a check yourself because d1 is not connected, label it `answered_by: llm_fallback`.
+- Report d1's actual answers (p, choice, score) and the `label` it returns. If you answer a check yourself (the tool is not connected, returned `error`, or listed the check under `skipped`), label it `answered_by: llm_fallback`.
 
 ## Steps
 
 1. **Perception.** For each photo: `vlm_inspect_image` → `{usable, item_label, damage_regions: [{label, bbox}], visible_text}`.
 2. **Extraction.** For the receipt: `receipt_extract` → `{receipt_id, merchant, purchase_date, line_items, total_eur}`.
 3. **Duplicate check.** `claim_record_search` with the `receipt_id`; put any other claim IDs into `history.receipt_id_seen_in`.
-4. **System One checks**, in file order, because `photo_quality` and `receipt_readable` gate the checks after them:
+4. **System One checks.** Ask every check whose `requires` are met in one `liquid_d1_system_one` call, with the `claim_id` (the tool attaches the claim photo it holds) and `state` = customer_message, item_reported, the receipt fields and your perception output. A check under `skipped` had no photo the tool could open: answer it from the photo you can see, or report `VISUAL_CHECK_NOT_PERFORMED`. A check with `counts: false` is `NOT_CHECKED`, because the gate check before it failed. The checks, in file order (`photo_quality` and `receipt_readable` gate the checks after them):
 
 | Check | Type | Question (short) | Criteria | Answer → effect |
 |---|---|---|---|---|

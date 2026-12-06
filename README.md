@@ -31,11 +31,11 @@ flowchart LR
 | Path | What it is |
 |---|---|
 | [`Fleet_Agent/`](Fleet_Agent/) | **The agentic design (hand-in):** [`AGENTS.md`](Fleet_Agent/AGENTS.md), [`config.json`](Fleet_Agent/config.json), [`tools.json`](Fleet_Agent/tools.json), seven skills in [`skills/`](Fleet_Agent/skills/) (each with its `SKILL.md`), [`lessons`](Fleet_Agent/skills/hhc01-claim-review/HHC-01-active.md), [`DEMO_POLICY.md`](Fleet_Agent/DEMO_POLICY.md), [`Learning_Loop.md`](Fleet_Agent/Learning_Loop.md) |
-| [`ClaimShift_Fleet.zip`](ClaimShift_Fleet.zip) | `Fleet_Agent/` zipped for submission (rebuild: `python3 scripts/build_fleet_zip.py`) |
+| [`ClaimShift_Fleet.zip`](ClaimShift_Fleet.zip) | **The hand-in:** `Fleet_Agent/` at the root, plus `mcp_server/`, the `engine/` it runs, `scripts/serve_mcp_for_fleet.sh` and `Demo_Claims/D1_RESULTS.md` (rebuild: `python3 scripts/build_fleet_zip.py`) |
 | [`Demo_Claims/`](Demo_Claims/README.md) | 22 fictional test claims: Slack message, files, typed check answers, expected route and reference output |
 | [`engine/`](engine/) | The routing rules as plain Python (standard library only): the executable spec of AGENTS.md |
 | [`tests/`](tests/) | Rule edge cases, all demo claims before and after the lesson, and consistency checks across docs, config, code and zip |
-| [`mcp_server/`](mcp_server/README.md) | Optional MCP server: the shared claim record plus the routing engine as tools for Fleet |
+| [`mcp_server/`](mcp_server/README.md) | ClaimShift MCP server: the shared claim record, the routing engine and Liquid d1 (`liquid_d1_system_one`) as tools for Fleet |
 | [`Pitch/`](Pitch/) | [Deck outline](Pitch/Pitch_Deck_Outline.md) with market sizing, and [one-pager angles](Pitch/One_Pager_Angles.md) |
 | [`Concept.md`](Concept.md) · [`Readings_Map.md`](Readings_Map.md) · [`Implementation_Scope.md`](Implementation_Scope.md) | Pitch narrative · course readings mapped to design choices · what is built and what is left |
 
@@ -48,7 +48,7 @@ python3 -m engine show CLM-005            # the Slack message ClaimShift should 
 python3 -m engine replay                  # the learning-loop before/after table
 ```
 
-**Real System One answers:** `LIQUID_API_KEY=... python3 scripts/run_d1_checks.py --write` sends every claim's checks to Liquid d1 (`d1.2`) and saves [Demo_Claims/D1_RESULTS.md](Demo_Claims/D1_RESULTS.md). With the tuned criteria, all 22 claims route as expected on real d1 answers.
+**Real System One answers:** `LIQUID_API_KEY=... python3 scripts/run_d1_checks.py --write` sends every claim's checks to Liquid d1 (`d1.2`) and saves [Demo_Claims/D1_RESULTS.md](Demo_Claims/D1_RESULTS.md). With the tuned criteria, all 22 claims route as expected on real d1 answers. The same client ([`engine/d1.py`](engine/d1.py)) serves the Fleet agent through the MCP server's `liquid_d1_system_one` tool.
 
 After editing a `claim.json`: `python3 -m engine docs`. After editing anything in `Fleet_Agent/`: `python3 scripts/build_fleet_zip.py`. The tests fail if you forget either.
 
@@ -58,7 +58,7 @@ After editing a `claim.json`: `python3 -m engine docs`. After editing anything i
 2. **Skills:** add each folder in [`Fleet_Agent/skills/`](Fleet_Agent/skills/) as a skill, including its resource files (`stop_checks.json`, `system_one_checks.json`). The lessons file [`HHC-01-active.md`](Fleet_Agent/skills/hhc01-claim-review/HHC-01-active.md) travels inside the hhc01-claim-review skill.
 3. **Channel:** Channels drawer → Slack → `/invite @ClaimShift` in `#claims-desk`. Mentions and DMs start runs; replies go in the thread.
 4. **Schedules (UTC):** 22:00 daily (claims-curator); 07:00 weekdays (desk-digest); 10:00, 13:00 and 16:00 weekdays (watchdog). Use the prompts in [`config.json`](Fleet_Agent/config.json).
-5. **Tools (Connections drawer):** the Slack tools, including *Write Private Message* for paging. Optionally add the ClaimShift MCP server ([setup](mcp_server/README.md)) and set `claim_record_finalize` to **Ask**.
+5. **Tools (Connections drawer):** the Slack tools, including *Write Private Message* for paging. Then the ClaimShift MCP server for the claim record, the rules and Liquid d1: run `LIQUID_API_KEY=... scripts/serve_mcp_for_fleet.sh`, add the printed URL and header with **+ Add custom MCP**, and set `claim_record_finalize` to **Ask** ([setup](mcp_server/README.md)).
 6. **Memory approval (Knowledge drawer):** keep "Update memory and instructions" on **Ask**. The nightly curator never edits memory, so scheduled runs never hang waiting for approval.
 7. **People:** map `@claims-adjusters`, `@claims-oncall`, `@senior-adjuster` and `@claims-ops-lead` to teammates (Slack user groups or named members).
 
@@ -73,6 +73,7 @@ CLM-002 (payment proposal) → CLM-001 (evidence request) → CLM-005 (€1,299 
 - [x] Agentic design: `AGENTS.md`, `config.json`, `SKILL.md` (seven skills), `tools.json`, zipped
 - [x] Learning loop that visibly changes behaviour, with regression cases
 - [x] Hard stops (`HUMAN_HANDOFF`) and authority tiers
+- [x] Liquid d1 as a tool: `liquid_d1_system_one` on the ClaimShift MCP server, checked end to end through a public tunnel
 - [x] 22 test claims; fictional receipts for the live ones
 - [ ] Water-stain and appliance photos for CLM-003, CLM-004, CLM-006, CLM-012 ([PHOTOS_NEEDED.md](Demo_Claims/PHOTOS_NEEDED.md))
 - [ ] One live run in Fleet with screenshots (handoff, payment, lesson before and after)

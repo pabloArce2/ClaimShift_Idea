@@ -7,7 +7,7 @@ description: Use when reviewing a fictional ClaimShift household contents claim 
 
 This file is an index for the hand-in. The canonical policy skill is:
 
-**`Fleet_Agent/skills/hhc01-claim-review/SKILL.md`**
+**`skills/hhc01-claim-review/SKILL.md`**
 
 Fleet stores each skill in its own folder (`memories/skills/<skill-name>`), and only a skill's `name` and `description` are loaded until the skill is used. Install every folder below as a separate skill, including its resource files.
 
